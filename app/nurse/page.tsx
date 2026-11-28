@@ -18,19 +18,24 @@ type PatientRow = {
 
 export default function NursePage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-3 p-4">
-      <h1 className="text-2xl font-semibold">Nurse dashboard</h1>
-      <Suspense fallback={<p>Loading...</p>}>
-        <Greeting />
-      </Suspense>
+    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
+      <header className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Patients in the ER</h1>
+          <Suspense fallback={<p className="text-ink-soft">Loading...</p>}>
+            <Greeting />
+          </Suspense>
+        </div>
+        <form action={logout}>
+          <button type="submit" className="min-h-10 whitespace-nowrap rounded-lg px-2 text-ink-soft underline underline-offset-4">
+            Log out
+          </button>
+        </form>
+      </header>
 
-      <Suspense fallback={<p>Loading patients...</p>}>
+      <Suspense fallback={<p className="text-ink-soft">Loading patients...</p>}>
         <PatientList />
       </Suspense>
-
-      <form action={logout}>
-        <button type="submit" className="text-sm underline">Log out</button>
-        </form>
     </main>
   );
 }
@@ -50,7 +55,7 @@ async function Greeting() {
     .eq("id", data.user.id)
     .single();
 
-  return <p>Hello, {worker?.name}</p>;
+  return <p className="text-ink-soft">Hello, {worker?.name}. Stalest updates first.</p>;
 }
 
 async function PatientList() {
@@ -65,7 +70,7 @@ async function PatientList() {
     .overrideTypes<PatientRow[], { merge: false }>();
 
   if (!patients || patients.length === 0) {
-    return <p>No patients in the ER right now.</p>;
+    return <p className="rounded-2xl border border-line bg-paper p-5">No patients in the ER right now.</p>;
   }
 
   // "Needs a human" alerts: family questions the chatbot escalated. One stays open
@@ -86,21 +91,21 @@ async function PatientList() {
   return (
     <>
       {open.length > 0 && (
-        <section className="flex flex-col gap-2 rounded-lg border-2 border-red-500 bg-red-50 p-3 text-red-950">
-          <h2 className="font-semibold">Family wants to talk to staff ({open.length})</h2>
+        <section className="flex flex-col gap-3 rounded-2xl border-2 border-alert bg-alert-soft p-4 text-ink" role="alert">
+          <h2 className="font-bold text-alert">Family wants to talk to staff ({open.length})</h2>
           <ul className="flex flex-col gap-2">
             {open.map((e) => (
               <li key={e.id}>
-                <Link href={`/nurse/${e.patient_id}`} className="flex flex-col">
-                  <span className="font-medium">
+                <Link href={`/nurse/${e.patient_id}`} className="flex flex-col rounded-xl bg-paper p-3">
+                  <span className="font-semibold">
                     {byId.get(e.patient_id)?.patients?.name} · {ago(minutesSince(e.created_at) ?? 0, "en")}
                   </span>
-                  <span className="text-sm">&ldquo;{e.question}&rdquo;</span>
+                  <span className="text-ink-soft">&ldquo;{e.question}&rdquo;</span>
                 </Link>
               </li>
             ))}
           </ul>
-          <p className="text-xs">Clears when you save a new status for the patient (&ldquo;still …&rdquo; works too).</p>
+          <p className="text-sm text-ink-soft">Clears when you save a new status for the patient (&ldquo;still …&rdquo; works too).</p>
         </section>
       )}
       <PatientRows patients={patients} hasAlert={hasAlert} />
@@ -115,12 +120,12 @@ function PatientRows({ patients, hasAlert }: { patients: PatientRow[]; hasAlert:
         const mins = minutesSince(p.last_updated) ?? 0;
         return (
           <li key={p.patient_id}>
-            <Link href={`/nurse/${p.patient_id}`} className="flex flex-col rounded-lg border border-neutral-400 p-3">
-              <span className="font-medium">{p.patients?.name}</span>
-              <span className="text-sm">
+            <Link href={`/nurse/${p.patient_id}`} className="flex flex-col gap-0.5 rounded-2xl border border-line bg-paper p-4 hover:border-care">
+              <span className="text-lg font-semibold">{p.patients?.name}</span>
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-soft">
                 {word(p.status)} · {ago(mins, "en")}
-                {mins > STALE_MINUTES && <b className="ml-2 rounded bg-amber-100 px-1 text-amber-900">stale</b>}
-                {hasAlert.has(p.patient_id) && <b className="ml-2 rounded bg-red-100 px-1 text-red-900">family asking</b>}
+                {mins > STALE_MINUTES && <b className="rounded-md bg-warn px-1.5 text-sm text-warn-ink">stale</b>}
+                {hasAlert.has(p.patient_id) && <b className="rounded-md bg-alert px-1.5 text-sm text-paper">family asking</b>}
               </span>
             </Link>
           </li>

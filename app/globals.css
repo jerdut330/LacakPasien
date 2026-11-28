@@ -16,6 +16,8 @@
   --color-care-soft: #d5ebe7; /* halo, bot bubbles */
   --color-warn: #fbebc4; /* stale / attention background */
   --color-warn-ink: #6b4500; /* text on warn */
+  --color-alert: #a23b2a; /* staff-only: family wants to talk */
+  --color-alert-soft: #fbe4de;
 
   /* Old names, still used in a few places. */
   --color-background: var(--color-mist);
