@@ -20,18 +20,19 @@ Env vars: copy `.env.example` to `.env.local` (gitignored) and fill in `NEXT_PUB
 
 ## Code architecture
 - Next.js 16 with `cacheComponents` and `partialPrefetching` on (`next.config.ts`; `experimental.agentFeedback` is also on, leave it). Tailwind v4 is loaded via a Turbopack CSS rule, not PostCSS. Import alias `@/*` = repo root.
-- `proxy.ts` (Next 16's replacement for `middleware.ts`) refreshes the Supabase login cookie and redirects logged-out users from `/nurse/*` to `/login`. Its matcher covers only `/nurse` and `/login`; `/track` skips it on purpose.
+- `proxy.ts` (Next 16's replacement for `middleware.ts`) refreshes the Supabase login cookie and redirects logged-out users from `/nurse/*` and `/manage/*` to `/login`. Its matcher covers only `/nurse`, `/manage` and `/login`; `/track` skips it on purpose.
 - Three Supabase clients in `lib/supabase/`, pick by context:
   - `client.ts`: browser, anon key + user session (nurse/management UI).
   - `server.ts`: server components/actions/routes, anon key + cookie session, so RLS applies as the logged-in worker.
   - `admin.ts`: service role, `server-only`, bypasses RLS. Only for the family page and chatbot routes, after validating `qr_token`.
 - Where things live (the developer uses singular file names; keep that style):
-  - `app/login/action.ts`: `login` (useActionState) and `logout` server actions.
-  - `app/nurse/page.tsx`: greeting + active-patient list (`patient_current` minus final statuses, stalest first). `app/nurse/[patientId]/page.tsx` + `status-form.tsx` (client tap mode: `LIKELY_NEXT` from `lib/option.ts` first, one button per bed type for bed statuses, saves after a 5 s Undo window so rows are never deleted) + `app/nurse/action.ts` (`saveStatus`: inserts a new row, `source` manual or typed; `readSentence`: type-mode extraction, saves nothing). Type mode UI: `type-form.tsx` (sentence -> confirm card -> `saveStatus` with `raw_transcript` + `llm_output`).
+  - `app/login/action.ts`: `login` (useActionState; nurse -> `/nurse`, management -> `/manage`, anyone else is signed out) and `logout` server actions. One shared "Staff login" page.
+  - `app/nurse/page.tsx`: greeting, red "Family wants to talk to staff" box (open escalations), active-patient list (`patient_current` minus final statuses, stalest first, "stale" and "family asking" tags). An escalation is open while it is newer than the patient's latest status update, so any new status (even "still <status>") clears it; no update policy, the table stays append-only.
+  - `app/manage/page.tsx`: read-only overview (waiting per bed type, average boarding time = first `waiting_bed` -> `moved_inpatient`, 10 longest waits flagged > 4 h, stale updates). Nurses can open it too. Plain code, no AI. Reads up to Supabase's default 1000-row limit (165 rows on Nov 28). `app/nurse/[patientId]/page.tsx` + `status-form.tsx` (client tap mode: `LIKELY_NEXT` from `lib/option.ts` first, one button per bed type for bed statuses, saves after a 5 s Undo window so rows are never deleted) + `app/nurse/action.ts` (`saveStatus`: inserts a new row, `source` manual or typed; `readSentence`: type-mode extraction, saves nothing). Type mode UI: `type-form.tsx` (sentence -> confirm card -> `saveStatus` with `raw_transcript` + `llm_output`).
   - `app/track/[token]/page.tsx` -> `lib/track.ts` (`getTrackInfo`): the only place family data is read with the admin client; returns first name + status fields only, never notes; null for unknown or expired tokens.
   - Family page: `page.tsx` renders the first status on the server, then `track-view.tsx` (client) polls `status/route.ts` (GET) every 5 s while visible, has the EN/ID switch and the stale warning (`STALE_MINUTES`). Family words live in `lib/label.ts` (status/bed/location labels, `waitText`); `resus` is shown as "Treatment area" on purpose.
   - `lib/wait.ts` (`getWaitEstimate`, plain code): assumption range minus time waited, patients ahead as context. `getTrackInfo` includes it as `wait`.
-  - Family chat: `app/track/[token]/chat-box.tsx` (client) -> `chat/route.ts` (POST, checks token via `getTrackInfo`, max 20 questions per token in memory) -> `lib/chatbot.ts` (`askChatbot`; sends status fields only, keeps only FAQ ids that exist).
+  - Family chat: `app/track/[token]/chat-box.tsx` (client) -> `chat/route.ts` (POST, checks token via `getTrackInfo`, max 20 questions per token in memory) -> `lib/chatbot.ts` (`askChatbot`; sends status fields only, keeps only FAQ ids that exist). When the action is `escalate`, the route calls `lib/escalation.ts` (`saveEscalation`: looks up the patient id by token server-side, so the id never enters `TrackInfo`, which goes to the browser).
   - `lib/gemini.ts` (`generateJson`): the one Gemini caller; loads `prompts/<name>.md` + `.config.json`, retries the main model once after a 503, then the fallback. `lib/extract.ts` (`extractStatus`) and `lib/chatbot.ts` use it. Keep `scripts/*-experiment.mjs` in sync with them (same prompt, schema, retry), since their results stand for the app.
   - `lib/option.ts`: STATUSES / LOCATIONS / BED_TYPES / NEEDS_BED_TYPE, mirroring the DB enums. Keep in sync with `001_lacakpasien_schema.sql`.
   - `lib/time.ts`: `minutesSince()`.
@@ -54,7 +55,7 @@ A package-tracking-style web app that shows families the live status of a patien
   - Voice (bonus, only if time after the feature freeze): speech-to-text feeding the same extractor. `source = voice`.
 - Family scans a QR code -> opens /track/[token] -> sees status, wait-time range with explanation, "last updated X min ago". Updates live.
 - Family chatbot answers ONLY from that patient's current status + the FAQ table. Refuses medical questions and other patients' data. Every answer shows its sources (which status update and how old it is, which FAQ entries).
-- Stretch: "needs a human" alert. The chatbot classifies each question as answer / refuse / escalate; escalations show on the nurse page (e.g. "family wants to talk to doctor"). Needs a new table (new migration, next free number), inserted only by the server route via the admin client; anon still has no access.
+- Stretch (BUILT Nov 28): "needs a human" alert. The chatbot classifies each question as answer / refuse / escalate; escalations are saved to `escalations` (006) by the chat route via the admin client and show on the nurse page. anon has no access.
 - Wait-time estimate: plain code computes a RANGE from wait_assumptions + patients ahead for the same bed type; the LLM only writes the explanation. Show "no estimate available" when data is missing.
 - Management page (build last): read-only. Patients waiting per bed type, longest waits (flag > 4 hours), stale updates, average boarding time.
 
@@ -63,7 +64,7 @@ Next.js (App Router) + Supabase (Postgres, auth, realtime) + an LLM (free tier; 
 Rules: no paid service required; the live demo must work without anyone's personal keys; no secrets in the repo.
 
 ## Database (already created in Supabase, do not recreate)
-SQL files in `supabase/`: `001_lacakpasien_schema.sql`, `002_seed_faq.sql`, `003_seed_patients.sql`, `004_faq_fixes.sql` (FAQ edits from the chatbot hand check), `005_typed_source.sql`. New migrations take the next free number.
+SQL files in `supabase/`: `001_lacakpasien_schema.sql`, `002_seed_faq.sql`, `003_seed_patients.sql`, `004_faq_fixes.sql` (FAQ edits from the chatbot hand check), `005_typed_source.sql`, `006_escalations.sql` (run Nov 28; escalations: patient_id, question, reply, created_at; workers read, no insert policy, anon revoked). New migrations take the next free number.
 
 Enums:
 - bed_type: ward, hcu, icu
@@ -112,7 +113,9 @@ English-first UI with a Bahasa Indonesia option. Type mode and the chatbot work 
 
 ## Plan
 - DONE (by Nov 26, details in `BUILD_LOG.md`): thin slice; tap-mode polish (likely next first, bed buttons, 5 s Undo, stale flag); chatbot test cases + prompt experiment (Gemini); type mode + extraction experiment; chatbot on the family page with sources; wait-time estimate (code-made sentence on the page, AI explanation only via the chatbot, to save free-tier calls); family page polish; QR family link.
-- Left before feature freeze Nov 30: stretch "needs a human" alert; management page (build last). Seed data goes stale: reseed before realistic testing and before the demo.
+- DONE Nov 28: "needs a human" alert (006 + chat route + nurse page); chatbot rule 6 wording fix (F07/F09 4/4); management page; "Staff login" heading. All pushed (62d083f). Every planned feature is built.
+- NEXT (Nov 28-30): design pass on the frontend (calm, clear look; family page + chat polished most, staff pages share colors/fonts but stay simple; status as a parcel-tracking-style timeline), then deploy to Vercel (free; 4 env vars from `.env.local`, service role key without `NEXT_PUBLIC_`; `outputFileTracingIncludes` in `next.config.ts` should bundle `prompts/`, unverified until the first deploy: test chat + type mode live) and test the live link on a phone. Before testing: reseed and restart dev (gemini.ts caches prompt files until restart). Data was ~2 days old on Nov 28.
+- Developer's terminal is cmd, not PowerShell: give `cd /d D:\...` style commands.
 - Dec 1-5: tests (field extraction accuracy on 60-100 typed sentences in EN, ID and mixed; chatbot on 80-100 questions: typical, confusing and failure cases; wait-time logic test; escalation accuracy if built), 5-8 person trial (time per update, tap vs type).
 - Dec 6-9: video (doubles as fallback demo), README with limits + AI disclosure, Devpost page. Submit Dec 9 (portal closes Dec 10 US Eastern).
 
