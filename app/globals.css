@@ -10,6 +10,7 @@
   --color-ink: #15302d; /* text */
   --color-ink-soft: #4a6562; /* secondary text (AA on mist and paper) */
   --color-line: #c8dad6; /* borders, upcoming timeline steps */
+  --color-edge: #6f918c; /* form control borders (3:1 on paper) */
   --color-care: #24786f; /* primary: buttons, done/current steps */
   --color-care-deep: #1b5d56; /* hover/pressed */
   --color-care-soft: #d5ebe7; /* halo, bot bubbles */
