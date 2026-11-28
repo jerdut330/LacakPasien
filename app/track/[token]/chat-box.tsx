@@ -59,43 +59,43 @@ export function ChatBox({ token, lang }: { token: string; lang: Lang }) {
   }
 
   return (
-    <section className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700">
-      <h2 className="font-semibold">{T.title[lang]}</h2>
-      <p className="mt-1 text-sm text-neutral-500">{T.intro[lang]}</p>
+    <section className="rounded-2xl border border-line bg-paper p-5" aria-labelledby="chat-title">
+      <h2 id="chat-title" className="text-xl font-bold">{T.title[lang]}</h2>
+      <p className="mt-1 text-base leading-relaxed text-ink-soft">{T.intro[lang]}</p>
 
-      <div className="mt-3 flex flex-col gap-2" aria-live="polite">
+      <div className="mt-4 flex flex-col gap-3" aria-live="polite">
         {messages.map((msg, i) =>
           msg.from === "family" ? (
-            <p key={i} className="self-end rounded-2xl bg-foreground px-3 py-2 text-background">
+            <p key={i} className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-care px-4 py-2.5 text-paper">
               {msg.text}
             </p>
           ) : msg.from === "error" ? (
-            <p key={i} className="rounded-2xl bg-amber-100 px-3 py-2 text-amber-900">
+            <p key={i} className="max-w-[85%] self-start rounded-2xl rounded-bl-md bg-warn px-4 py-2.5 text-warn-ink">
               {msg.text}
             </p>
           ) : (
-            <div key={i} className="self-start rounded-2xl bg-neutral-100 px-3 py-2 text-neutral-900">
-              <p>{msg.answer.reply}</p>
+            <div key={i} className="max-w-[85%] self-start rounded-2xl rounded-bl-md bg-care-soft px-4 py-2.5">
+              <p className="leading-relaxed">{msg.answer.reply}</p>
               <Sources answer={msg.answer} lang={lang} />
             </div>
           ),
         )}
-        {sending && <p className="text-sm text-neutral-500">{T.thinking[lang]}</p>}
+        {sending && <p className="self-start text-base text-ink-soft">{T.thinking[lang]}</p>}
       </div>
 
-      <form onSubmit={send} className="mt-3 flex gap-2">
+      <form onSubmit={send} className="mt-4 flex gap-2">
         <input
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           maxLength={500}
           placeholder={T.placeholder[lang]}
           aria-label={T.title[lang]}
-          className="min-w-0 flex-1 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-700"
+          className="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-mist px-3 placeholder:text-ink-soft/80"
         />
         <button
           type="submit"
           disabled={sending || !question.trim()}
-          className="rounded-lg bg-foreground px-4 py-2 text-background disabled:opacity-40"
+          className="min-h-12 rounded-xl bg-care px-5 font-semibold text-paper hover:bg-care-deep disabled:opacity-40"
         >
           {T.send[lang]}
         </button>
@@ -117,9 +117,9 @@ function Sources({ answer, lang }: { answer: ChatAnswer; lang: Lang }) {
   if (items.length === 0) return null;
 
   return (
-    <details className="mt-1 text-sm text-neutral-600">
-      <summary className="cursor-pointer">{T.sources[lang]}</summary>
-      <ul className="ml-4 list-disc">
+    <details className="mt-2 border-t border-care/25 pt-1.5 text-base text-ink-soft">
+      <summary className="cursor-pointer py-1 font-semibold">{T.sources[lang]}</summary>
+      <ul className="ml-5 list-disc leading-snug">
         {items.map((s) => (
           <li key={s}>{s}</li>
         ))}

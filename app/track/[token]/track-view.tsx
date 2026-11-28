@@ -69,65 +69,74 @@ export function TrackView({ token, initial }: { token: string; initial: TrackInf
   const stale = info.minutesSinceUpdate !== null && info.minutesSinceUpdate > STALE_MINUTES;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">LacakPasien</h1>
-        <div className="flex rounded-full border border-neutral-300 text-sm dark:border-neutral-700" role="group" aria-label="Language">
+    <div className="flex flex-col gap-5">
+      <header className="flex items-center justify-between">
+        <p className="text-lg font-bold tracking-tight text-care-deep">LacakPasien</p>
+        <div className="flex rounded-full border border-line bg-paper p-0.5 text-base" role="group" aria-label="Language">
           {(["en", "id"] as const).map((l) => (
             <button
               key={l}
               onClick={() => setLang(l)}
               aria-pressed={lang === l}
-              className={`rounded-full px-3 py-1 ${lang === l ? "bg-foreground text-background" : ""}`}
+              className={`min-h-10 min-w-12 rounded-full px-3 font-semibold ${lang === l ? "bg-care text-paper" : "text-ink-soft"}`}
             >
               {l === "en" ? "EN" : "ID"}
             </button>
           ))}
         </div>
-      </div>
+      </header>
 
       {gone ? (
-        <p className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700">{T.gone[lang]}</p>
+        <p className="rounded-2xl border border-line bg-paper p-5">{T.gone[lang]}</p>
       ) : (
         <>
-          <section className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700">
-            <p className="text-sm text-neutral-500">
-              {T.patient[lang]}: {info.firstName}
+          <section className="rounded-2xl border border-line bg-paper p-5" aria-labelledby="status-title">
+            <p className="text-ink-soft">
+              {T.patient[lang]}: <span className="font-semibold text-ink">{info.firstName}</span>
             </p>
-            <h2 className="mt-1 text-2xl font-semibold">{label ? label.title[lang] : T.noUpdate[lang]}</h2>
-            {label && <p className="mt-1">{label.help[lang]}</p>}
+            <h1 id="status-title" className="mt-2 text-[1.75rem] font-bold leading-tight text-balance">
+              {label ? label.title[lang] : T.noUpdate[lang]}
+            </h1>
+            {label && <p className="mt-2 leading-relaxed">{label.help[lang]}</p>}
 
-            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-line pt-4">
               {info.bedType && (
                 <>
-                  <dt className="text-neutral-500">{T.bed[lang]}</dt>
+                  <dt className="text-ink-soft">{T.bed[lang]}</dt>
                   <dd>{BED_LABEL[info.bedType]?.[lang] ?? info.bedType}</dd>
                 </>
               )}
               {info.location && !FINAL_STATUSES.includes(info.status ?? "") && (
                 <>
-                  <dt className="text-neutral-500">{T.where[lang]}</dt>
+                  <dt className="text-ink-soft">{T.where[lang]}</dt>
                   <dd>{LOCATION_LABEL[info.location]?.[lang] ?? info.location}</dd>
                 </>
               )}
-              <dt className="text-neutral-500">{T.updated[lang]}</dt>
-              <dd>{info.minutesSinceUpdate === null ? "-" : ago(info.minutesSinceUpdate, lang)}</dd>
+              <dt className="text-ink-soft">{T.updated[lang]}</dt>
+              <dd className="font-semibold">
+                {info.minutesSinceUpdate === null ? "-" : ago(info.minutesSinceUpdate, lang)}
+              </dd>
             </dl>
 
             {stale && (
-              <p className="mt-3 rounded-lg bg-amber-100 p-2 text-sm text-amber-900">{T.stale[lang]}</p>
+              <p className="mt-4 rounded-xl bg-warn p-3 leading-snug text-warn-ink" role="status">
+                {T.stale[lang]}
+              </p>
             )}
             {FINAL_STATUSES.includes(info.status ?? "") && (
-              <p className="mt-3 text-sm text-neutral-500">{T.final[lang]}</p>
+              <p className="mt-4 text-ink-soft">{T.final[lang]}</p>
             )}
-            <p className="mt-3 text-xs text-neutral-500">● {T.live[lang]}</p>
+            <p className="mt-4 flex items-center gap-2 text-sm text-ink-soft">
+              <span className="size-2 rounded-full bg-care" aria-hidden="true" />
+              {T.live[lang]}
+            </p>
           </section>
 
           {info.status === "waiting_bed" && (
-            <section className="rounded-xl border border-neutral-300 p-4 dark:border-neutral-700">
-              <h2 className="font-semibold">{T.wait[lang]}</h2>
-              <p className="mt-1">{waitText(info.wait, lang) ?? T.noEstimate[lang]}</p>
-              <p className="mt-2 text-xs text-neutral-500">{T.assumption[lang]}</p>
+            <section className="rounded-2xl border border-care/30 bg-care-soft/60 p-5">
+              <h2 className="font-bold">{T.wait[lang]}</h2>
+              <p className="mt-1 leading-relaxed">{waitText(info.wait, lang) ?? T.noEstimate[lang]}</p>
+              <p className="mt-2 text-sm text-ink-soft">{T.assumption[lang]}</p>
             </section>
           )}
 
