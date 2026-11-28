@@ -44,17 +44,17 @@ export function StatusForm({ patientId, currentStatus, currentLocation, currentB
   const busy = choice !== null || pending;
 
   function statusButton(status: string, main = false, label?: string) {
-    const style = `rounded-lg border px-3 py-3 text-left disabled:opacity-40 ${
-      main ? "border-foreground bg-foreground text-background font-medium" : "border-neutral-400"
+    const style = `min-h-14 rounded-xl border px-4 text-left text-lg disabled:opacity-40 ${
+      main ? "border-care bg-care font-semibold text-paper hover:bg-care-deep" : "border-edge bg-paper hover:border-care"
     }`;
     // Bed statuses need a bed type: one button per bed type instead of an extra question.
     if (NEEDS_BED_TYPE.includes(status)) {
       return (
-        <div key={status} className="flex flex-wrap items-center gap-2">
-          <span className="w-full text-sm">{label ?? word(status)}:</span>
+        <div key={status} className="grid grid-cols-3 gap-2">
+          <span className="col-span-3 font-semibold">{label ?? word(status)}:</span>
           {BED_TYPES.map((b) => (
             <button key={b} type="button" disabled={busy} onClick={() => pick({ status, bed: b })}
-              className={`${style} ${b === currentBedType ? "ring-2 ring-offset-2" : ""}`}>
+              className={`${style} text-center ${b === currentBedType ? "ring-3 ring-ink ring-offset-2" : ""}`}>
               {b === "ward" ? "Ward" : b.toUpperCase()}
             </button>
           ))}
@@ -70,10 +70,10 @@ export function StatusForm({ patientId, currentStatus, currentLocation, currentB
 
   return (
     <section className="flex flex-col gap-3">
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-3 font-semibold">
         Location
         <select value={location} onChange={(e) => setLocation(e.target.value)} disabled={busy}
-          className="rounded-lg border border-neutral-400 bg-transparent px-2 py-2">
+          className="min-h-12 flex-1 rounded-xl border border-edge bg-paper px-3 font-normal">
           <option value="">-</option>
           {LOCATIONS.map((l) => (
             <option key={l} value={l}>{word(l)}</option>
@@ -82,18 +82,18 @@ export function StatusForm({ patientId, currentStatus, currentLocation, currentB
       </label>
 
       {choice ? (
-        <div className="flex items-center justify-between gap-2 rounded-lg bg-amber-100 p-3 text-amber-900" role="status">
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-warn p-3 text-warn-ink" role="status">
           <span>
             {pending ? "Saving…" : `Saving "${word(choice.status)}${choice.bed ? ` (${choice.bed})` : ""}" in 5 seconds`}
           </span>
           {!pending && (
-            <button type="button" onClick={undo} className="rounded-lg bg-amber-900 px-4 py-2 font-medium text-amber-50">
+            <button type="button" onClick={undo} className="min-h-12 rounded-xl bg-warn-ink px-5 font-semibold text-paper">
               Undo
             </button>
           )}
         </div>
       ) : null}
-      {state?.error && <p className="text-red-600">{state.error}</p>}
+      {state?.error && <p className="rounded-xl bg-alert-soft p-3 text-alert" role="alert">{state.error}</p>}
 
       {likely.length > 0 && (
         <div className="grid gap-2">
@@ -105,7 +105,7 @@ export function StatusForm({ patientId, currentStatus, currentLocation, currentB
       </div>
 
       <details>
-        <summary className="cursor-pointer text-sm">Other statuses</summary>
+        <summary className="cursor-pointer py-3 font-semibold text-ink-soft">Other statuses</summary>
         <div className="mt-2 grid gap-2">
           {others.map((s) => statusButton(s))}
         </div>

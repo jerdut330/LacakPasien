@@ -25,8 +25,8 @@ export function TypeForm({ patientId }: { patientId: string }) {
   }
 
   return (
-    <section className="flex flex-col gap-2 rounded-xl border border-neutral-400 p-3">
-      <h2 className="font-semibold">Type it instead</h2>
+    <section className="flex flex-col gap-3 rounded-2xl border border-line bg-paper p-4">
+      <h2 className="text-lg font-bold">Type it instead</h2>
       <form onSubmit={read} className="flex flex-col gap-2">
         <textarea
           value={sentence}
@@ -35,14 +35,14 @@ export function TypeForm({ patientId }: { patientId: string }) {
           rows={2}
           placeholder="e.g. waiting ICU bed, in observation, family asked about BPJS"
           aria-label="What happened, in one sentence"
-          className="rounded-lg border border-neutral-400 bg-transparent p-2"
+          className="rounded-xl border border-edge bg-paper p-3"
         />
-        <button type="submit" disabled={reading || !sentence.trim()} className="rounded-lg border border-foreground px-3 py-2 disabled:opacity-40">
+        <button type="submit" disabled={reading || !sentence.trim()} className="min-h-12 rounded-xl border-2 border-care font-semibold text-care-deep hover:bg-care-soft disabled:opacity-40">
           {reading ? "Reading..." : "Read sentence"}
         </button>
       </form>
 
-      {result && !result.ok && <p>{result.error}</p>}
+      {result && !result.ok && <p className="rounded-xl bg-warn p-3 text-warn-ink">{result.error}</p>}
       {result?.ok && (
         // key: a new reading resets the card's fields
         <ConfirmCard key={JSON.stringify(result.raw) + readText} patientId={patientId} sentence={readText} result={result} />
@@ -66,8 +66,8 @@ function ConfirmCard({
   const check = (f: string) => (card.unsure.includes(f) ? " (check this)" : "");
 
   return (
-    <form action={formAction} className="flex flex-col gap-2 [&_label]:flex [&_label]:flex-col [&_label]:text-sm [&_select]:rounded-lg [&_select]:border [&_select]:bg-transparent [&_select]:p-2 [&_input]:rounded-lg [&_input]:border [&_input]:bg-transparent [&_input]:p-2">
-      <p className="text-sm">Check before saving. Nothing is saved until you tap Confirm.</p>
+    <form action={formAction} className="flex flex-col gap-3 rounded-xl bg-care-soft/50 p-3 [&_label]:flex [&_label]:flex-col [&_label]:gap-1 [&_label]:font-semibold [&_select]:min-h-12 [&_select]:rounded-xl [&_select]:border [&_select]:border-edge [&_select]:bg-paper [&_select]:px-3 [&_select]:font-normal [&_input]:min-h-12 [&_input]:rounded-xl [&_input]:border [&_input]:border-edge [&_input]:bg-paper [&_input]:px-3 [&_input]:font-normal">
+      <p className="text-ink-soft">Check before saving. Nothing is saved until you tap Confirm.</p>
       <input type="hidden" name="patient_id" value={patientId} />
       <input type="hidden" name="source" value="typed" />
       <input type="hidden" name="raw_transcript" value={sentence} />
@@ -110,8 +110,8 @@ function ConfirmCard({
         <input name="notes" defaultValue={card.note ?? ""} maxLength={500} />
       </label>
 
-      {state?.error && <p>{state.error}</p>}
-      <button type="submit" disabled={pending || !status} className="rounded-lg bg-foreground px-3 py-3 font-medium text-background disabled:opacity-40">
+      {state?.error && <p className="rounded-xl bg-alert-soft p-3 text-alert" role="alert">{state.error}</p>}
+      <button type="submit" disabled={pending || !status} className="min-h-14 rounded-xl bg-care text-lg font-semibold text-paper hover:bg-care-deep disabled:opacity-40">
         {pending ? "Saving..." : "Confirm"}
       </button>
     </form>
