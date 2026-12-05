@@ -21,13 +21,13 @@ export default function NursePage() {
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4 lg:max-w-6xl lg:p-6">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Patients in the ER</h1>
+          <h1 className="text-2xl font-semibold">Patients in the ER</h1>
           <Suspense fallback={<p className="text-ink-soft">Loading...</p>}>
             <Greeting />
           </Suspense>
         </div>
         <form action={logout}>
-          <button type="submit" className="min-h-10 whitespace-nowrap rounded-lg px-2 text-ink-soft underline underline-offset-4">
+          <button type="submit" className="min-h-10 whitespace-nowrap rounded-xl px-2 text-ink-soft underline underline-offset-4">
             Log out
           </button>
         </form>
@@ -55,7 +55,7 @@ async function Greeting() {
     .eq("id", data.user.id)
     .single();
 
-  return <p className="text-ink-soft">Hello, {worker?.name}.</p>;
+  return <p className="text-ink-soft">Signed in as {worker?.name}</p>;
 }
 
 async function PatientList() {
@@ -70,7 +70,7 @@ async function PatientList() {
     .overrideTypes<PatientRow[], { merge: false }>();
 
   if (!patients || patients.length === 0) {
-    return <p className="rounded-2xl border border-line bg-paper p-5">No patients in the ER right now.</p>;
+    return <p className="rounded-2xl border border-line bg-paper p-5">No patients in the ER right now</p>;
   }
 
   // "Needs a human" alerts: family questions the chatbot escalated. One stays open
@@ -106,7 +106,7 @@ async function PatientList() {
     <PatientFilter rows={rows}>
       {open.length > 0 && (
         <section className="flex flex-col gap-3 rounded-2xl border-2 border-alert bg-alert-soft p-4 text-ink" role="alert">
-          <h2 className="font-bold text-alert">Family wants to talk to staff ({open.length})</h2>
+          <h2 className="font-semibold text-alert">Family wants to talk to staff ({open.length})</h2>
           <ul className="flex flex-col gap-2">
             {open.map((e) => (
               <li key={e.id}>

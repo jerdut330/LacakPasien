@@ -43,64 +43,74 @@ export function PatientFilter({ rows, children }: { rows: NurseRow[]; children?:
     ? rows.filter((r) => r.name.toLowerCase().includes(q))
     : inStage.filter((r) => stage !== "bed" || !bed || r.bedType === bed);
 
-  // Phone: one column. Wide screen: alert + search + tiles stay in a left column, patients fill the right.
+  // Phone: one column. Wide screen: alert full width, then search and tiles in one bar, patients in a grid.
   return (
-    <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-6">
-      <div className="flex flex-col gap-3 lg:sticky lg:top-6">
+    <div className="flex flex-col gap-4">
       {children}
-      <input
-        type="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search by name"
-        aria-label="Search patients by name"
-        className="min-h-12 rounded-xl border border-edge bg-paper px-3 placeholder:text-ink-soft"
-      />
 
-      {!q && (
-        <>
-          <Chips
-            label="Filter patients"
-            items={STAGES.map((s) => ({ key: s.key, label: s.label, count: rows.filter(s.test).length }))}
-            value={stage}
-            onPick={(k) => {
-              setStage(k as Stage);
-              setBed(null);
-            }}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-4">
+        <div className="flex flex-col gap-2 lg:flex-1">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search by name"
+            aria-label="Search patients by name"
+            className="min-h-12 rounded-xl border border-edge bg-paper px-3 placeholder:text-ink-soft"
           />
-          {stage === "bed" && (
+          <p className="text-sm text-ink-soft" aria-live="polite">
+            {q ? `${shown.length} found in all patients` : `${shown.length} patients, stalest update first`}
+          </p>
+        </div>
+
+        {!q && (
+          <div className="flex flex-col gap-2 lg:w-120">
             <Chips
-              label="Bed type"
-              small
-              items={[
-                { key: "", label: "Any", count: inStage.length },
-                ...BEDS.map((b) => ({ key: b.key, label: b.label, count: inStage.filter((r) => r.bedType === b.key).length })),
-              ]}
-              value={bed ?? ""}
-              onPick={(k) => setBed(k || null)}
+              label="Filter patients"
+              items={STAGES.map((s) => ({ key: s.key, label: s.label, count: rows.filter(s.test).length }))}
+              value={stage}
+              onPick={(k) => {
+                setStage(k as Stage);
+                setBed(null);
+              }}
             />
-          )}
-        </>
-      )}
-
-      <p className="text-sm text-ink-soft" aria-live="polite">
-        {q ? `${shown.length} found in all patients` : `${shown.length} patients, stalest update first`}
-      </p>
-
+            {stage === "bed" && (
+              <Chips
+                label="Bed type"
+                small
+                items={[
+                  { key: "", label: "Any", count: inStage.length },
+                  ...BEDS.map((b) => ({ key: b.key, label: b.label, count: inStage.filter((r) => r.bedType === b.key).length })),
+                ]}
+                value={bed ?? ""}
+                onPick={(k) => setBed(k || null)}
+              />
+            )}
+          </div>
+        )}
       </div>
 
-      <div className="flex flex-col gap-2">
-      <ul className="grid gap-2 md:grid-cols-2 2xl:grid-cols-3">
+      <ul className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
         {shown.map((p) => (
           <li key={p.id}>
-            <Link href={`/nurse/${p.id}`} className="flex h-full flex-col gap-0.5 rounded-2xl border border-line bg-paper p-4 hover:border-care">
-              <span className="text-lg font-semibold">{p.name}</span>
-              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-soft">
+            <Link
+              href={`/nurse/${p.id}`}
+              className="flex h-full flex-col gap-1 rounded-2xl border border-line bg-paper p-4 transition-colors hover:border-care"
+            >
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="text-lg font-semibold">{p.name}</span>
+                {p.familyAsking && (
+                  <b className="shrink-0 rounded-md bg-alert px-1.5 text-sm font-medium text-paper">family asking</b>
+                )}
+              </span>
+              <span className="flex flex-wrap items-center gap-x-2 text-ink-soft">
                 {word(p.status)}
-                {p.bedType && BED_STATUSES.includes(p.status) && ` (${p.bedType === "ward" ? "ward" : p.bedType.toUpperCase()})`} ·{" "}
+                {p.bedType && BED_STATUSES.includes(p.status) && ` (${p.bedType === "ward" ? "ward" : p.bedType.toUpperCase()})`}
+              </span>
+              <span className={`flex items-center gap-1.5 text-sm ${p.stale ? "font-medium text-warn-ink" : "text-ink-soft"}`}>
+                {p.stale && <span className="size-1.5 rounded-full bg-warn-ink" aria-hidden="true" />}
                 {ago(p.mins, "en")}
-                {p.stale && <b className="rounded-md bg-warn px-1.5 text-sm text-warn-ink">stale</b>}
-                {p.familyAsking && <b className="rounded-md bg-alert px-1.5 text-sm text-paper">family asking</b>}
+                {p.stale && " · stale"}
               </span>
             </Link>
           </li>
@@ -108,10 +118,9 @@ export function PatientFilter({ rows, children }: { rows: NurseRow[]; children?:
       </ul>
       {shown.length === 0 && (
         <p className="rounded-2xl border border-line bg-paper p-5 text-ink-soft">
-          {q ? "No patient with that name in the ER." : "No patients here right now."}
+          {q ? "No patient with that name in the ER" : "No patients here right now"}
         </p>
       )}
-      </div>
     </div>
   );
 }
@@ -139,11 +148,11 @@ function Chips({
             type="button"
             aria-pressed={on}
             onClick={() => onPick(it.key)}
-            className={`flex flex-col items-center justify-center rounded-xl border px-1 leading-tight ${small ? "min-h-12" : "min-h-16"} ${
+            className={`flex flex-col items-center justify-center rounded-xl border px-1 leading-tight transition-colors ${small ? "min-h-12" : "min-h-16"} ${
               on ? "border-care bg-care text-paper" : "border-edge bg-paper text-ink"
             }`}
           >
-            <span className={`font-bold tabular-nums ${small ? "text-lg" : "text-2xl"}`}>{it.count}</span>
+            <span className={`font-semibold tabular-nums ${small ? "text-lg" : "text-2xl"}`}>{it.count}</span>
             <span className={`text-sm ${on ? "text-paper" : "text-ink-soft"}`}>{it.label}</span>
           </button>
         );

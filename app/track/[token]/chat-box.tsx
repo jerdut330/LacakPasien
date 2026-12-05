@@ -60,7 +60,7 @@ export function ChatBox({ token, lang }: { token: string; lang: Lang }) {
 
   return (
     <section className="rounded-2xl border border-line bg-paper p-5" aria-labelledby="chat-title">
-      <h2 id="chat-title" className="text-xl font-bold">{T.title[lang]}</h2>
+      <h2 id="chat-title" className="text-xl font-semibold">{T.title[lang]}</h2>
       <p className="mt-1 text-base leading-relaxed text-ink-soft">{T.intro[lang]}</p>
 
       <div className="mt-4 flex flex-col gap-3" aria-live="polite">

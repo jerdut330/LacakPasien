@@ -24,7 +24,7 @@ export function Timeline({ history, lang }: { history: { status: string; at: str
 
   return (
     <section className="rounded-2xl border border-line bg-paper p-5" aria-labelledby="timeline-title">
-      <h2 id="timeline-title" className="font-bold">{T.title[lang]}</h2>
+      <h2 id="timeline-title" className="font-semibold">{T.title[lang]}</h2>
       <ol className="mt-4">
         {steps.map((s, i) => {
           const prev = steps[i - 1];
@@ -62,7 +62,7 @@ export function Timeline({ history, lang }: { history: { status: string; at: str
               <div className={last ? "" : "pb-5"}>
                 <p
                   className={`leading-snug ${
-                    s.state === "now" ? "text-[1.125rem] font-bold text-care-deep" : s.state === "next" ? "text-ink-soft" : ""
+                    s.state === "now" ? "text-[1.125rem] font-semibold text-care-deep" : s.state === "next" ? "text-ink-soft" : ""
                   }`}
                 >
                   {STATUS_LABEL[s.status]?.title[lang] ?? s.status}

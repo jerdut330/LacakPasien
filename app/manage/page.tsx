@@ -27,9 +27,9 @@ export default function ManagePage() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4 lg:max-w-5xl lg:p-6">
       <header className="flex items-start justify-between gap-3">
-        <h1 className="text-2xl font-bold">ER overview</h1>
+        <h1 className="text-2xl font-semibold">ER overview</h1>
         <form action={logout}>
-          <button type="submit" className="min-h-10 whitespace-nowrap rounded-lg px-2 text-ink-soft underline underline-offset-4">
+          <button type="submit" className="min-h-10 whitespace-nowrap rounded-xl px-2 text-ink-soft underline underline-offset-4">
             Log out
           </button>
         </form>
@@ -76,17 +76,17 @@ async function Overview() {
 
   return (
     <>
-      <p className="-mt-2 text-ink-soft">{active.length} patients in the ER now. Read-only.</p>
+      <p className="-mt-2 text-ink-soft">{active.length} patients in the ER now, read-only view</p>
 
       {/* Wide screen: panels in two columns. */}
       <div className="grid items-start gap-4 lg:grid-cols-2">
 
       <section className={panel}>
-        <h2 className="text-lg font-bold">Waiting for a bed</h2>
+        <h2 className="text-lg font-semibold">Waiting for a bed</h2>
         <div className="grid grid-cols-3 gap-2">
           {BED_TYPES.map((bed) => (
             <div key={bed} className="rounded-xl bg-mist p-3 text-center">
-              <div className="text-3xl font-bold">{waiting.filter((r) => r.bed_type === bed).length}</div>
+              <div className="text-3xl font-semibold">{waiting.filter((r) => r.bed_type === bed).length}</div>
               <div className="text-ink-soft">{bed === "ward" ? "Ward" : bed.toUpperCase()}</div>
             </div>
           ))}
@@ -94,18 +94,18 @@ async function Overview() {
       </section>
 
       <section className={panel}>
-        <h2 className="text-lg font-bold">Average boarding time</h2>
+        <h2 className="text-lg font-semibold">Average boarding time</h2>
         <p>
           {avgBoarding == null
-            ? "Not enough data yet (no patient has moved to a ward)."
-            : `${duration(avgBoarding, "en")} from "waiting bed" to "moved to ward", over ${boarding.length} patients.`}
+            ? "Not enough data yet (no patient has moved to a ward)"
+            : `${duration(avgBoarding, "en")} from "waiting bed" to "moved to ward", over ${boarding.length} patients`}
         </p>
       </section>
 
       <section className={panel}>
-        <h2 className="text-lg font-bold">Longest bed waits</h2>
+        <h2 className="text-lg font-semibold">Longest bed waits</h2>
         {waiting.length === 0 ? (
-          <p className="text-ink-soft">No one is waiting for a bed.</p>
+          <p className="text-ink-soft">No one is waiting for a bed</p>
         ) : (
           <ul className="flex flex-col">
             {waiting.slice(0, 10).map((r) => {
@@ -117,7 +117,7 @@ async function Overview() {
                   </span>
                   <span className="whitespace-nowrap text-right">
                     {duration(mins, "en")}
-                    {mins > LONG_WAIT_MINUTES && <b className="ml-2 rounded-md bg-alert px-1.5 text-sm text-paper">over 4 h</b>}
+                    {mins > LONG_WAIT_MINUTES && <b className="ml-2 rounded-md bg-alert px-1.5 text-sm font-medium text-paper">over 4 h</b>}
                   </span>
                 </li>
               );
@@ -127,7 +127,7 @@ async function Overview() {
       </section>
 
       <section className={panel}>
-        <h2 className="text-lg font-bold">Stale updates (over {STALE_MINUTES} min): {stale.length}</h2>
+        <h2 className="text-lg font-semibold">Stale updates (over {STALE_MINUTES} min): {stale.length}</h2>
         {stale.length > 0 && (
           <ul className="flex flex-col gap-1 text-ink-soft">
             {stale.slice(0, 10).map((r) => (

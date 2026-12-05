@@ -54,9 +54,9 @@ async function PatientDetail({ params }: { params: Promise<{ patientId: string }
     <section className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
       <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-bold">{patient.patients?.name}</h1>
+        <h1 className="text-2xl font-semibold">{patient.patients?.name}</h1>
         <p className="mt-1 text-ink-soft">
-          Now: <b className="text-ink">{word(patient.status)}</b>
+          Now: <b className="font-semibold text-ink">{word(patient.status)}</b>
           {patient.bed_type && ` · ${patient.bed_type.toUpperCase()} bed`}
           {patient.location && ` · ${word(patient.location)}`}
         </p>

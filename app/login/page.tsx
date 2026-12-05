@@ -10,8 +10,8 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-4">
       <div>
-        <p className="text-lg font-bold tracking-tight text-care-deep">LacakPasien</p>
-        <h1 className="mt-1 text-2xl font-bold">Staff login</h1>
+        <p className="text-lg font-semibold text-care-deep">LacakPasien</p>
+        <h1 className="mt-1 text-2xl font-semibold">Staff login</h1>
       </div>
       <form action={formAction} className="flex flex-col gap-4 rounded-2xl border border-line bg-paper p-5">
         <label className="flex flex-col gap-1.5 font-semibold">

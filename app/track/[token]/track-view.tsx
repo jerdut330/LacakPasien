@@ -25,18 +25,18 @@ const T = {
   bed: { en: "Bed needed", id: "Tempat tidur" },
   updated: { en: "Last updated", id: "Terakhir diperbarui" },
   wait: { en: "Estimated wait for a bed", id: "Perkiraan waktu tunggu tempat tidur" },
-  noEstimate: { en: "No estimate available.", id: "Belum ada perkiraan." },
+  noEstimate: { en: "No estimate available", id: "Belum ada perkiraan" },
   assumption: {
-    en: "The hours come from assumptions, not measured data.",
-    id: "Angka jam berasal dari asumsi, bukan data yang diukur.",
+    en: "The hours come from assumptions, not measured data",
+    id: "Angka jam berasal dari asumsi, bukan data yang diukur",
   },
   stale: {
     en: "This update is over an hour old. If you're worried, please ask at the ER nurse station.",
     id: "Pembaruan ini sudah lebih dari satu jam. Jika khawatir, silakan tanyakan di meja perawat IGD.",
   },
   final: {
-    en: "This link stops working 3 hours after this status.",
-    id: "Tautan ini berhenti berfungsi 3 jam setelah status ini.",
+    en: "This link stops working 3 hours after this status",
+    id: "Tautan ini berhenti berfungsi 3 jam setelah status ini",
   },
   live: { en: "Updates automatically", id: "Diperbarui otomatis" },
   gone: {
@@ -72,7 +72,7 @@ export function TrackView({ token, initial }: { token: string; initial: TrackInf
   return (
     <div className="flex flex-col gap-5" lang={lang}>
       <header className="flex items-center justify-between">
-        <p className="text-lg font-bold tracking-tight text-care-deep">LacakPasien</p>
+        <p className="text-lg font-semibold text-care-deep">LacakPasien</p>
         <div className="flex rounded-full border border-line bg-paper p-0.5 text-base" role="group" aria-label="Language">
           {(["en", "id"] as const).map((l) => (
             <button
@@ -99,7 +99,7 @@ export function TrackView({ token, initial }: { token: string; initial: TrackInf
             <p className="text-ink-soft">
               {T.patient[lang]}: <span className="font-semibold text-ink">{info.firstName}</span>
             </p>
-            <h1 id="status-title" className="mt-2 text-[1.75rem] font-bold leading-tight text-balance">
+            <h1 id="status-title" className="mt-2 text-[1.75rem] font-semibold leading-tight text-balance">
               {label ? label.title[lang] : T.noUpdate[lang]}
             </h1>
             {label && <p className="mt-2 leading-relaxed">{label.help[lang]}</p>}
@@ -139,7 +139,7 @@ export function TrackView({ token, initial }: { token: string; initial: TrackInf
 
           {info.status === "waiting_bed" && (
             <section className="rounded-2xl border border-care/30 bg-care-soft/60 p-5">
-              <h2 className="font-bold">{T.wait[lang]}</h2>
+              <h2 className="font-semibold">{T.wait[lang]}</h2>
               <p className="mt-1 leading-relaxed">{waitText(info.wait, lang) ?? T.noEstimate[lang]}</p>
               <p className="mt-2 text-sm text-ink-soft">{T.assumption[lang]}</p>
             </section>
