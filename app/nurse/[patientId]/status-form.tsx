@@ -51,7 +51,7 @@ export function StatusForm({ patientId, currentStatus, currentLocation, currentB
     if (NEEDS_BED_TYPE.includes(status)) {
       return (
         <div key={status} className="grid grid-cols-3 gap-2">
-          <span className="col-span-3 font-semibold">{label ?? word(status)}:</span>
+          <span className="col-span-3 font-semibold">{label ?? word(status)}</span>
           {BED_TYPES.map((b) => (
             <button key={b} type="button" disabled={busy} onClick={() => pick({ status, bed: b })}
               className={`${style} text-center ${b === currentBedType ? "ring-3 ring-ink ring-offset-2" : ""}`}>
@@ -84,7 +84,7 @@ export function StatusForm({ patientId, currentStatus, currentLocation, currentB
       {choice ? (
         <div className="flex items-center justify-between gap-3 rounded-xl bg-warn p-3 text-warn-ink" role="status">
           <span>
-            {pending ? "Saving…" : `Saving "${word(choice.status)}${choice.bed ? ` (${choice.bed})` : ""}" in 5 seconds`}
+            {pending ? "Saving…" : `Saving "${word(choice.status)}${choice.bed ? ` (${choice.bed === "ward" ? "ward" : choice.bed.toUpperCase()})` : ""}" in 5 seconds`}
           </span>
           {!pending && (
             <button type="button" onClick={undo} className="min-h-12 rounded-xl bg-warn-ink px-5 font-semibold text-paper">
@@ -101,7 +101,7 @@ export function StatusForm({ patientId, currentStatus, currentLocation, currentB
         </div>
       )}
       <div className="grid gap-2">
-        {statusButton(currentStatus, false, `still ${word(currentStatus)} (update the time)`)}
+        {statusButton(currentStatus, false, `Still ${word(currentStatus).toLowerCase()} (update the time)`)}
       </div>
 
       <details>

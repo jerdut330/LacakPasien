@@ -4,7 +4,8 @@ export const STATUSES = [
   "waiting_doctor", "being_treated", 
   "waiting_results","waiting_bed", "bed_assigned", 
   "transferring", "moved_inpatient", "discharged", 
-  "referred", "speak_to_staff"
+  "referred", "speak_to_staff"
+
 ];
 
 export const LOCATIONS = [
@@ -31,4 +32,8 @@ export const LIKELY_NEXT: Record<string, string[]> = {
 };
 
 // Staff-facing: "waiting_bed" -> "waiting bed"
-export const word = (value: string) => value.replaceAll("_", " ");
+// Staff screens show enum values as words in sentence case: "waiting_bed" -> "Waiting bed".
+export const word = (value: string) => {
+  const w = value.replaceAll("_", " ");
+  return w.charAt(0).toUpperCase() + w.slice(1);
+};

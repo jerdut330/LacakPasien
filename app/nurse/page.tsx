@@ -33,7 +33,7 @@ export default function NursePage() {
         </form>
       </header>
 
-      <Suspense fallback={<p className="text-ink-soft">Loading patients...</p>}>
+      <Suspense fallback={<ListSkeleton />}>
         <PatientList />
       </Suspense>
     </main>
@@ -123,5 +123,27 @@ async function PatientList() {
         </section>
       )}
     </PatientFilter>
+  );
+}
+
+// Stable placeholder in the list's own shape while patients load (no layout jump, no pulsing).
+function ListSkeleton() {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-4">
+      <span className="sr-only">Loading patients</span>
+      <div className="flex flex-col gap-3 lg:flex-row lg:gap-4">
+        <div className="h-12 rounded-xl border border-line bg-paper lg:flex-1" />
+        <div className="grid grid-cols-4 gap-2 lg:w-120">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-16 rounded-xl border border-line bg-paper" />
+          ))}
+        </div>
+      </div>
+      <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <div key={i} className="h-24 rounded-2xl border border-line bg-paper" />
+        ))}
+      </div>
+    </div>
   );
 }

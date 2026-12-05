@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TrackInfo } from "@/lib/track";
 import {
   type Lang,
@@ -39,6 +39,7 @@ const T = {
     id: "Tautan ini berhenti berfungsi 3 jam setelah status ini",
   },
   live: { en: "Updates automatically", id: "Diperbarui otomatis" },
+  changed: { en: "Status updated", id: "Status diperbarui" },
   gone: {
     en: "This link isn't working any more. Please ask the ER front desk.",
     id: "Tautan ini sudah tidak berfungsi. Silakan tanyakan ke meja depan IGD.",
@@ -48,6 +49,9 @@ const T = {
 export function TrackView({ token, initial }: { token: string; initial: TrackInfo }) {
   const [info, setInfo] = useState(initial);
   const [gone, setGone] = useState(false);
+  // Screen readers hear one short message when a poll brings a NEW status (not on every poll).
+  const [announced, setAnnounced] = useState<string | null>(null);
+  const lastStatus = useRef(initial.status);
   const [lang, setLang] = useState<Lang>("en");
 
   // Live updates: ask the server every few seconds, only while the page is visible.
@@ -58,7 +62,14 @@ export function TrackView({ token, initial }: { token: string; initial: TrackInf
       try {
         const res = await fetch(`/track/${token}/status`, { cache: "no-store" });
         if (res.status === 404) return setGone(true);
-        if (res.ok) setInfo(await res.json());
+        if (res.ok) {
+          const next: TrackInfo = await res.json();
+          if (next.status !== lastStatus.current) {
+            lastStatus.current = next.status;
+            setAnnounced(next.status);
+          }
+          setInfo(next);
+        }
       } catch {
         // offline for a moment: keep showing the last status
       }
@@ -88,6 +99,10 @@ export function TrackView({ token, initial }: { token: string; initial: TrackInf
           ))}
         </div>
       </header>
+
+      <p role="status" aria-atomic="true" className="sr-only">
+        {announced ? `${T.changed[lang]}: ${STATUS_LABEL[announced]?.title[lang] ?? announced}` : ""}
+      </p>
 
       {gone ? (
         <p className="rounded-2xl border border-line bg-paper p-5">{T.gone[lang]}</p>

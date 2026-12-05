@@ -26,7 +26,7 @@ export function TypeForm({ patientId }: { patientId: string }) {
 
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-line bg-paper p-4">
-      <h2 className="text-lg font-bold">Type it instead</h2>
+      <h2 className="text-lg font-semibold">Type it instead</h2>
       <form onSubmit={read} className="flex flex-col gap-2">
         <textarea
           value={sentence}

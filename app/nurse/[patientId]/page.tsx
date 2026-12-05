@@ -57,7 +57,7 @@ async function PatientDetail({ params }: { params: Promise<{ patientId: string }
         <h1 className="text-2xl font-semibold">{patient.patients?.name}</h1>
         <p className="mt-1 text-ink-soft">
           Now: <b className="font-semibold text-ink">{word(patient.status)}</b>
-          {patient.bed_type && ` · ${patient.bed_type.toUpperCase()} bed`}
+          {patient.bed_type && ` · ${patient.bed_type === "ward" ? "Ward" : patient.bed_type.toUpperCase()} bed`}
           {patient.location && ` · ${word(patient.location)}`}
         </p>
       </div>
