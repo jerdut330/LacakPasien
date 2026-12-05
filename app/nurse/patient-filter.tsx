@@ -16,6 +16,8 @@ export type NurseRow = {
   familyAsking: boolean;
 };
 
+// "Admitted": the doctor decided to admit, and the patient is still in the ER until they reach the ward
+// (waiting for a bed, bed assigned, moving). They leave this group at "Moved to ward".
 const BED_STATUSES = ["waiting_bed", "bed_assigned", "transferring"];
 const BEDS = [
   { key: "ward", label: "Ward" },
@@ -27,7 +29,7 @@ type Stage = "all" | "treatment" | "bed" | "stale";
 const STAGES: { key: Stage; label: string; test: (r: NurseRow) => boolean }[] = [
   { key: "all", label: "All", test: () => true },
   { key: "treatment", label: "Treatment", test: (r) => !BED_STATUSES.includes(r.status) },
-  { key: "bed", label: "Needs bed", test: (r) => BED_STATUSES.includes(r.status) },
+  { key: "bed", label: "Admitted", test: (r) => BED_STATUSES.includes(r.status) },
   { key: "stale", label: "Stale", test: (r) => r.stale },
 ];
 
