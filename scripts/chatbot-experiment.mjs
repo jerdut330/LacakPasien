@@ -94,13 +94,23 @@ async function askWithFallback(userText) {
   return { model: null, attempt: null, errors, text: null, ms: null };
 }
 
+// Copy of duration()/ago() in lib/label.ts, so the model sees the same text as in the app.
+function ago(m, lang) {
+  const [hUnit, mUnit] = lang === "en" ? ["h", "min"] : ["jam", "menit"];
+  const h = Math.floor(m / 60), rest = Math.round(m % 60);
+  const d = h === 0 ? `${rest} ${mUnit}` : rest === 0 ? `${h} ${hUnit}` : `${h} ${hUnit} ${rest} ${mUnit}`;
+  return lang === "en" ? `${d} ago` : `${d} lalu`;
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
 
 for (const c of cases) {
+  // A case can set its own update age (e.g. a 4-hour-old update); the app writes it the same way (lib/label.ts ago()).
+  const age = c.updatedMinutesAgo ?? config.updatedMinutesAgo;
   const status = {
     ...c.status,
-    updated_ago: { en: `${config.updatedMinutesAgo} min ago`, id: `${config.updatedMinutesAgo} menit lalu` },
+    updated_ago: { en: ago(age, "en"), id: ago(age, "id") },
     wait_estimate: waitEstimate(c.status),
   };
 
