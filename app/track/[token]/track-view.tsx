@@ -92,7 +92,9 @@ export function TrackView({ token, initial }: { token: string; initial: TrackInf
       {gone ? (
         <p className="rounded-2xl border border-line bg-paper p-5">{T.gone[lang]}</p>
       ) : (
-        <>
+        // Phone: one column. Wide screen: status, wait and timeline left; chat right.
+        <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+          <div className="flex flex-col gap-5">
           <section className="rounded-2xl border border-line bg-paper p-5" aria-labelledby="status-title">
             <p className="text-ink-soft">
               {T.patient[lang]}: <span className="font-semibold text-ink">{info.firstName}</span>
@@ -144,9 +146,12 @@ export function TrackView({ token, initial }: { token: string; initial: TrackInf
           )}
 
           <Timeline history={info.history ?? []} lang={lang} />
+          </div>
 
-          <ChatBox token={token} lang={lang} />
-        </>
+          <div className="lg:sticky lg:top-5">
+            <ChatBox token={token} lang={lang} />
+          </div>
+        </div>
       )}
     </div>
   );

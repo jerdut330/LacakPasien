@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ago } from "@/lib/label";
 import { word } from "@/lib/option";
@@ -31,7 +31,7 @@ const STAGES: { key: Stage; label: string; test: (r: NurseRow) => boolean }[] = 
   { key: "stale", label: "Stale", test: (r) => r.stale },
 ];
 
-export function PatientFilter({ rows }: { rows: NurseRow[] }) {
+export function PatientFilter({ rows, children }: { rows: NurseRow[]; children?: ReactNode }) {
   const [stage, setStage] = useState<Stage>("all");
   const [bed, setBed] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -43,8 +43,11 @@ export function PatientFilter({ rows }: { rows: NurseRow[] }) {
     ? rows.filter((r) => r.name.toLowerCase().includes(q))
     : inStage.filter((r) => stage !== "bed" || !bed || r.bedType === bed);
 
+  // Phone: one column. Wide screen: alert + search + tiles stay in a left column, patients fill the right.
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-6">
+      <div className="flex flex-col gap-3 lg:sticky lg:top-6">
+      {children}
       <input
         type="search"
         value={query}
@@ -84,10 +87,13 @@ export function PatientFilter({ rows }: { rows: NurseRow[] }) {
         {q ? `${shown.length} found in all patients` : `${shown.length} patients, stalest update first`}
       </p>
 
-      <ul className="flex flex-col gap-2">
+      </div>
+
+      <div className="flex flex-col gap-2">
+      <ul className="grid gap-2 md:grid-cols-2 2xl:grid-cols-3">
         {shown.map((p) => (
           <li key={p.id}>
-            <Link href={`/nurse/${p.id}`} className="flex flex-col gap-0.5 rounded-2xl border border-line bg-paper p-4 hover:border-care">
+            <Link href={`/nurse/${p.id}`} className="flex h-full flex-col gap-0.5 rounded-2xl border border-line bg-paper p-4 hover:border-care">
               <span className="text-lg font-semibold">{p.name}</span>
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-soft">
                 {word(p.status)}
@@ -105,6 +111,7 @@ export function PatientFilter({ rows }: { rows: NurseRow[] }) {
           {q ? "No patient with that name in the ER." : "No patients here right now."}
         </p>
       )}
+      </div>
     </div>
   );
 }

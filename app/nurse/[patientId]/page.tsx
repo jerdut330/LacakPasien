@@ -19,7 +19,7 @@ type PatientDetailRow = {
 
 export default function PatientPage({ params }: { params: Promise<{ patientId: string }> }) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
+    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4 lg:max-w-5xl lg:p-6">
       <Link href="/nurse" className="flex min-h-10 items-center self-start text-ink-soft underline underline-offset-4">
         ← Back to list
       </Link>
@@ -50,7 +50,9 @@ async function PatientDetail({ params }: { params: Promise<{ patientId: string }
   const qrSvg = await QRCode.toString(familyUrl, { type: "svg", margin: 1 });
 
   return (
-    <section className="flex flex-col gap-4">
+    // Wide screen: name + tap buttons left, type mode + QR right.
+    <section className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+      <div className="flex flex-col gap-4">
       <div>
         <h1 className="text-2xl font-bold">{patient.patients?.name}</h1>
         <p className="mt-1 text-ink-soft">
@@ -65,6 +67,8 @@ async function PatientDetail({ params }: { params: Promise<{ patientId: string }
         currentLocation={patient.location}
         currentBedType={patient.bed_type}
       />
+      </div>
+      <div className="flex flex-col gap-4">
       <TypeForm patientId={patient.patient_id} />
       <details className="rounded-2xl border border-line bg-paper p-4">
         <summary className="cursor-pointer font-semibold">Family link (QR code)</summary>
@@ -77,6 +81,7 @@ async function PatientDetail({ params }: { params: Promise<{ patientId: string }
         />
         <p className="mt-2 break-all text-sm text-ink-soft">{familyUrl}</p>
       </details>
+      </div>
     </section>
   );
 }

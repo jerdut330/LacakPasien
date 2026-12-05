@@ -25,7 +25,7 @@ type UpdateRow = { patient_id: string; status: string; created_at: string };
 
 export default function ManagePage() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
+    <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4 lg:max-w-5xl lg:p-6">
       <header className="flex items-start justify-between gap-3">
         <h1 className="text-2xl font-bold">ER overview</h1>
         <form action={logout}>
@@ -77,6 +77,9 @@ async function Overview() {
   return (
     <>
       <p className="-mt-2 text-ink-soft">{active.length} patients in the ER now. Read-only.</p>
+
+      {/* Wide screen: panels in two columns. */}
+      <div className="grid items-start gap-4 lg:grid-cols-2">
 
       <section className={panel}>
         <h2 className="text-lg font-bold">Waiting for a bed</h2>
@@ -135,6 +138,7 @@ async function Overview() {
           </ul>
         )}
       </section>
+      </div>
     </>
   );
 }

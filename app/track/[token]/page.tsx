@@ -5,7 +5,7 @@ import { TrackView } from "./track-view";
 
 export default function TrackPage({ params }: { params: Promise<{ token: string }> }) {
   return (
-    <main className="mx-auto w-full max-w-md px-4 pb-10 pt-5 text-[1.125rem]">
+    <main className="mx-auto w-full max-w-md px-4 pb-10 pt-5 text-[1.125rem] lg:max-w-5xl lg:px-6">
       <Suspense fallback={<p className="text-ink-soft">Loading... / Memuat...</p>}>
         <PatientStatus params={params} />
       </Suspense>

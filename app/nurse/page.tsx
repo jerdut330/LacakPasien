@@ -18,7 +18,7 @@ type PatientRow = {
 
 export default function NursePage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
+    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4 lg:max-w-6xl lg:p-6">
       <header className="flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Patients in the ER</h1>
@@ -101,8 +101,9 @@ async function PatientList() {
     };
   });
 
+  // On a wide screen the alert sits in the left column above the filter (PatientFilter places it).
   return (
-    <>
+    <PatientFilter rows={rows}>
       {open.length > 0 && (
         <section className="flex flex-col gap-3 rounded-2xl border-2 border-alert bg-alert-soft p-4 text-ink" role="alert">
           <h2 className="font-bold text-alert">Family wants to talk to staff ({open.length})</h2>
@@ -121,7 +122,6 @@ async function PatientList() {
           <p className="text-sm text-ink-soft">Clears when you save a new status for the patient (&ldquo;still …&rdquo; works too).</p>
         </section>
       )}
-      <PatientFilter rows={rows} />
-    </>
+    </PatientFilter>
   );
 }
