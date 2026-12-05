@@ -90,7 +90,7 @@ export function ChatBox({ token, lang }: { token: string; lang: Lang }) {
           maxLength={500}
           placeholder={T.placeholder[lang]}
           aria-label={T.title[lang]}
-          className="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-mist px-3 placeholder:text-ink-soft/80"
+          className="min-h-12 min-w-0 flex-1 rounded-xl border border-edge bg-mist px-3 placeholder:text-ink-soft"
         />
         <button
           type="submit"

@@ -11,6 +11,8 @@ export type TrackInfo = {
   location: string | null;
   minutesSinceUpdate: number | null;
   wait: WaitEstimate;
+  // Timeline: when each status started. Status and time only (no notes, no staff).
+  history: { status: string; at: string }[];
 };
 
 export async function getTrackInfo(token: string): Promise<TrackInfo | null> {
@@ -35,7 +37,19 @@ export async function getTrackInfo(token: string): Promise<TrackInfo | null> {
     .eq("patient_id", patient.id)
     .maybeSingle();
 
-  // 4. Hand back ONLY the safe fields
+  // 4. Timeline: all their updates, oldest first. A repeat of the same status
+  // (a nurse tapping "still waiting") is merged into the step it repeats.
+  const { data: rows } = await admin
+    .from("status_updates")
+    .select("status, created_at")
+    .eq("patient_id", patient.id)
+    .order("created_at", { ascending: true });
+  const history: TrackInfo["history"] = [];
+  for (const r of rows ?? []) {
+    if (history.at(-1)?.status !== r.status) history.push({ status: r.status, at: r.created_at });
+  }
+
+  // 5. Hand back ONLY the safe fields
   const minutesWaitingForBed = current?.minutes_waiting_for_bed ?? null;
   return {
     firstName: patient.name.split(" ")[0],
@@ -44,5 +58,6 @@ export async function getTrackInfo(token: string): Promise<TrackInfo | null> {
     location: current?.location ?? null,
     minutesSinceUpdate: minutesSince(current?.last_updated ?? null),
     wait: await getWaitEstimate(current?.status ?? null, current?.bed_type ?? null, minutesWaitingForBed),
+    history,
   };
 }

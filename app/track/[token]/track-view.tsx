@@ -13,6 +13,7 @@ import {
   ago,
 } from "@/lib/label";
 import { ChatBox } from "./chat-box";
+import { Timeline } from "./timeline";
 
 const POLL_MS = 5000;
 
@@ -69,7 +70,7 @@ export function TrackView({ token, initial }: { token: string; initial: TrackInf
   const stale = info.minutesSinceUpdate !== null && info.minutesSinceUpdate > STALE_MINUTES;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5" lang={lang}>
       <header className="flex items-center justify-between">
         <p className="text-lg font-bold tracking-tight text-care-deep">LacakPasien</p>
         <div className="flex rounded-full border border-line bg-paper p-0.5 text-base" role="group" aria-label="Language">
@@ -78,7 +79,9 @@ export function TrackView({ token, initial }: { token: string; initial: TrackInf
               key={l}
               onClick={() => setLang(l)}
               aria-pressed={lang === l}
-              className={`min-h-10 min-w-12 rounded-full px-3 font-semibold ${lang === l ? "bg-care text-paper" : "text-ink-soft"}`}
+              aria-label={l === "en" ? "English" : "Bahasa Indonesia"}
+              lang={l}
+              className={`min-h-11 min-w-12 rounded-full px-3 font-semibold ${lang === l ? "bg-care text-paper" : "text-ink-soft"}`}
             >
               {l === "en" ? "EN" : "ID"}
             </button>
@@ -139,6 +142,8 @@ export function TrackView({ token, initial }: { token: string; initial: TrackInf
               <p className="mt-2 text-sm text-ink-soft">{T.assumption[lang]}</p>
             </section>
           )}
+
+          <Timeline history={info.history ?? []} lang={lang} />
 
           <ChatBox token={token} lang={lang} />
         </>

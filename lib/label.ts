@@ -132,3 +132,12 @@ export const FINAL_STATUSES = ["moved_inpatient", "discharged", "referred"];
 
 // An update older than this gets a warning on the family page.
 export const STALE_MINUTES = 60;
+
+// Timeline times, in the hospital's time zone so server and browser agree.
+const TZ = "Asia/Jakarta";
+export function clockTime(iso: string): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+}
+export function shortDate(iso: string, lang: Lang): string {
+  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", { timeZone: TZ, day: "numeric", month: "short" }).format(new Date(iso));
+}
