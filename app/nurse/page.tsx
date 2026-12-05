@@ -5,13 +5,13 @@ import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/login/action";
 import { minutesSince } from "@/lib/time";
 import { ago, STALE_MINUTES } from "@/lib/label";
-import { word } from "@/lib/option";
 import Link from "next/link";
+import { PatientFilter, type NurseRow } from "./patient-filter";
 
 type PatientRow = {
   patient_id: string;
   status: string;
-  location: string | null;
+  bed_type: string | null;
   last_updated: string;
   patients: { name: string } | null;
 };
@@ -55,7 +55,7 @@ async function Greeting() {
     .eq("id", data.user.id)
     .single();
 
-  return <p className="text-ink-soft">Hello, {worker?.name}. Stalest updates first.</p>;
+  return <p className="text-ink-soft">Hello, {worker?.name}.</p>;
 }
 
 async function PatientList() {
@@ -64,7 +64,7 @@ async function PatientList() {
 
   const { data: patients } = await supabase
     .from("patient_current")
-    .select("patient_id, status, location, last_updated, patients(name)")
+    .select("patient_id, status, bed_type, last_updated, patients(name)")
     .not("status", "in", "(moved_inpatient,discharged,referred)")
     .order("last_updated", { ascending: true })
     .overrideTypes<PatientRow[], { merge: false }>();
@@ -88,6 +88,19 @@ async function PatientList() {
   });
   const hasAlert = new Set(open.map((e) => e.patient_id));
 
+  const rows: NurseRow[] = patients.map((p) => {
+    const mins = minutesSince(p.last_updated) ?? 0;
+    return {
+      id: p.patient_id,
+      name: p.patients?.name ?? "",
+      status: p.status,
+      bedType: p.bed_type,
+      mins,
+      stale: mins > STALE_MINUTES,
+      familyAsking: hasAlert.has(p.patient_id),
+    };
+  });
+
   return (
     <>
       {open.length > 0 && (
@@ -108,29 +121,7 @@ async function PatientList() {
           <p className="text-sm text-ink-soft">Clears when you save a new status for the patient (&ldquo;still …&rdquo; works too).</p>
         </section>
       )}
-      <PatientRows patients={patients} hasAlert={hasAlert} />
+      <PatientFilter rows={rows} />
     </>
-  );
-}
-
-function PatientRows({ patients, hasAlert }: { patients: PatientRow[]; hasAlert: Set<string> }) {
-  return (
-    <ul className="flex flex-col gap-2">
-      {patients.map((p) => {
-        const mins = minutesSince(p.last_updated) ?? 0;
-        return (
-          <li key={p.patient_id}>
-            <Link href={`/nurse/${p.patient_id}`} className="flex flex-col gap-0.5 rounded-2xl border border-line bg-paper p-4 hover:border-care">
-              <span className="text-lg font-semibold">{p.patients?.name}</span>
-              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-soft">
-                {word(p.status)} · {ago(mins, "en")}
-                {mins > STALE_MINUTES && <b className="rounded-md bg-warn px-1.5 text-sm text-warn-ink">stale</b>}
-                {hasAlert.has(p.patient_id) && <b className="rounded-md bg-alert px-1.5 text-sm text-paper">family asking</b>}
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
   );
 }
