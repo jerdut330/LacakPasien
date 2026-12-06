@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useRef, useState } from "react";
 import { saveStatus } from "@/app/nurse/action";
-import { STATUSES, LOCATIONS, BED_TYPES, NEEDS_BED_TYPE, LIKELY_NEXT, word } from "@/lib/option";
+import { LOCATIONS, BED_TYPES, NEEDS_BED_TYPE, LIKELY_NEXT, STATUS_GROUPS, word } from "@/lib/option";
 
 const UNDO_MS = 5000;
 
@@ -14,6 +14,16 @@ type Props = {
 };
 
 type Choice = { status: string; bed: string | null };
+
+const bedWord = (b: string) => (b === "ward" ? "Ward" : b.toUpperCase());
+
+// One button system: exactly one filled button (the most likely next step), everything else outlined.
+// Hover is a colour step, a tap presses in slightly.
+const base =
+  "rounded-xl border px-4 transition-[transform,background-color,border-color] active:scale-98 disabled:opacity-40 disabled:active:scale-100";
+const filled = `${base} border-care bg-care font-semibold text-paper hover:bg-care-deep`;
+const outline = `${base} border-edge bg-paper hover:border-care hover:bg-care-soft/40`;
+const groupLabel = "text-sm font-medium text-ink-soft";
 
 // Tap mode: one tap picks a status, it saves after 5 s unless the nurse taps Undo.
 // The wait happens before saving, so status_updates stays append-only (nothing is ever deleted).
@@ -38,42 +48,77 @@ export function StatusForm({ patientId, currentStatus, currentLocation, currentB
     setChoice(null);
   }
 
-  // Likely next first, then "still <current>" (refreshes the time), then everything else.
   const likely = LIKELY_NEXT[currentStatus] ?? [];
-  const others = STATUSES.filter((s) => !likely.includes(s) && s !== currentStatus);
   const busy = choice !== null || pending;
 
-  function statusButton(status: string, main = false, label?: string) {
-    const style = `min-h-14 rounded-xl border px-4 text-left text-lg disabled:opacity-40 ${
-      main ? "border-care bg-care font-semibold text-paper hover:bg-care-deep" : "border-edge bg-paper hover:border-care"
-    }`;
-    // Bed statuses need a bed type: one button per bed type instead of an extra question.
+  // Big button for "Likely next". The first likely step is the one filled button; for a bed step
+  // the patient's current bed type is the filled one (it usually stays the same).
+  function bigButton(status: string, first: boolean) {
     if (NEEDS_BED_TYPE.includes(status)) {
       return (
-        <div key={status} className="grid grid-cols-3 gap-2">
-          <span className="col-span-3 font-semibold">{label ?? word(status)}</span>
-          {BED_TYPES.map((b) => (
-            <button key={b} type="button" disabled={busy} onClick={() => pick({ status, bed: b })}
-              className={`${style} text-center ${b === currentBedType ? "ring-3 ring-ink ring-offset-2" : ""}`}>
-              {b === "ward" ? "Ward" : b.toUpperCase()}
-            </button>
-          ))}
+        <div key={status} className="flex flex-col gap-2">
+          <span className="font-semibold">{word(status)}</span>
+          <div className="grid grid-cols-3 gap-2">
+            {BED_TYPES.map((b) => (
+              <button key={b} type="button" disabled={busy} onClick={() => pick({ status, bed: b })}
+                className={`min-h-14 text-lg ${first && b === (currentBedType ?? "") ? filled : outline}`}>
+                {bedWord(b)}
+              </button>
+            ))}
+          </div>
         </div>
       );
     }
     return (
-      <button key={status} type="button" disabled={busy} onClick={() => pick({ status, bed: null })} className={style}>
-        {label ?? word(status)}
+      <button key={status} type="button" disabled={busy} onClick={() => pick({ status, bed: null })}
+        className={`min-h-14 text-left text-lg ${first ? filled : outline}`}>
+        {word(status)}
       </button>
     );
   }
 
+  // Compact row for "All statuses": the label, then one button, or Ward / HCU / ICU for bed steps.
+  function row(status: string) {
+    const now = status === currentStatus;
+    const label = (
+      <span className="flex items-center gap-2">
+        {now && <span className="size-2 rounded-full bg-care" aria-hidden="true" />}
+        {word(status)}
+        {now && <span className="text-sm text-ink-soft">now</span>}
+      </span>
+    );
+    if (NEEDS_BED_TYPE.includes(status)) {
+      return (
+        <li key={status} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
+          {label}
+          <span className="grid grid-cols-3 gap-2">
+            {BED_TYPES.map((b) => (
+              <button key={b} type="button" disabled={busy} onClick={() => pick({ status, bed: b })}
+                aria-label={`${word(status)}, ${bedWord(b)}`}
+                className={`min-h-11 min-w-16 text-base ${outline} ${now && b === currentBedType ? "border-care bg-care-soft" : ""}`}>
+                {bedWord(b)}
+              </button>
+            ))}
+          </span>
+        </li>
+      );
+    }
+    return (
+      <li key={status}>
+        <button type="button" disabled={busy} onClick={() => pick({ status, bed: null })}
+          className={`flex min-h-11 w-full items-center text-left ${outline} ${now ? "border-care bg-care-soft" : ""}`}>
+          {label}
+        </button>
+      </li>
+    );
+  }
+
   return (
-    <section className="flex flex-col gap-3">
-      <label className="flex items-center gap-3 font-semibold">
-        Location
+    <section className="flex flex-col gap-5">
+      <label className="flex flex-col gap-1.5">
+        <span className={groupLabel}>Location (kept for the update you tap)</span>
         <select value={location} onChange={(e) => setLocation(e.target.value)} disabled={busy}
-          className="min-h-12 flex-1 rounded-xl border border-edge bg-paper px-3 font-normal">
+          className="min-h-12 rounded-xl border border-edge bg-paper px-3">
           <option value="">-</option>
           {LOCATIONS.map((l) => (
             <option key={l} value={l}>{word(l)}</option>
@@ -81,33 +126,68 @@ export function StatusForm({ patientId, currentStatus, currentLocation, currentB
         </select>
       </label>
 
-      {choice ? (
+      {choice && (
         <div className="flex items-center justify-between gap-3 rounded-xl bg-warn p-3 text-warn-ink" role="status">
           <span>
-            {pending ? "Saving…" : `Saving "${word(choice.status)}${choice.bed ? ` (${choice.bed === "ward" ? "ward" : choice.bed.toUpperCase()})` : ""}" in 5 seconds`}
+            {pending
+              ? "Saving…"
+              : `Saving "${word(choice.status)}${choice.bed ? ` (${bedWord(choice.bed)})` : ""}" in 5 seconds`}
           </span>
           {!pending && (
-            <button type="button" onClick={undo} className="min-h-12 rounded-xl bg-warn-ink px-5 font-semibold text-paper">
+            <button type="button" onClick={undo}
+              className="min-h-12 rounded-xl bg-warn-ink px-5 font-semibold text-paper transition-transform active:scale-98">
               Undo
             </button>
           )}
         </div>
-      ) : null}
+      )}
       {state?.error && <p className="rounded-xl bg-alert-soft p-3 text-alert" role="alert">{state.error}</p>}
 
       {likely.length > 0 && (
-        <div className="grid gap-2">
-          {likely.map((s) => statusButton(s, true))}
+        <div className="flex flex-col gap-2">
+          <h2 className={groupLabel}>Likely next</h2>
+          {likely.map((s, i) => bigButton(s, i === 0))}
         </div>
       )}
-      <div className="grid gap-2">
-        {statusButton(currentStatus, false, `Still ${word(currentStatus).toLowerCase()} (update the time)`)}
+
+      <div className="flex flex-col gap-2">
+        <h2 className={groupLabel}>No change</h2>
+        {NEEDS_BED_TYPE.includes(currentStatus) ? (
+          <div className="grid grid-cols-3 gap-2">
+            {BED_TYPES.map((b) => (
+              <button key={b} type="button" disabled={busy} onClick={() => pick({ status: currentStatus, bed: b })}
+                aria-label={`Still ${word(currentStatus).toLowerCase()}, ${bedWord(b)}, update the time`}
+                className={`min-h-12 ${outline} ${b === currentBedType ? "border-care" : ""}`}>
+                {bedWord(b)}
+              </button>
+            ))}
+            <span className="col-span-3 text-sm text-ink-soft">
+              Still {word(currentStatus).toLowerCase()}: tap the bed type to update the time
+            </span>
+          </div>
+        ) : (
+          <button type="button" disabled={busy} onClick={() => pick({ status: currentStatus, bed: null })}
+            className={`min-h-12 text-left ${outline}`}>
+            Still {word(currentStatus).toLowerCase()} <span className="text-ink-soft">· update the time</span>
+          </button>
+        )}
       </div>
 
-      <details>
-        <summary className="cursor-pointer py-3 font-semibold text-ink-soft">Other statuses</summary>
-        <div className="mt-2 grid gap-2">
-          {others.map((s) => statusButton(s))}
+      <details className="group rounded-2xl border border-line bg-paper">
+        <summary className="flex min-h-12 cursor-pointer items-center justify-between px-4 font-semibold">
+          All statuses
+          <span className="text-sm font-normal text-ink-soft group-open:hidden">Show</span>
+          <span className="hidden text-sm font-normal text-ink-soft group-open:inline">Hide</span>
+        </summary>
+        <div className="flex flex-col gap-4 border-t border-line p-4">
+          {STATUS_GROUPS.map((g) => (
+            <div key={g.label} className="flex flex-col gap-2">
+              <h3 className={groupLabel}>{g.label}</h3>
+              <ul className={g.label === "Bed" ? "flex flex-col divide-y divide-line" : "grid gap-2 sm:grid-cols-2"}>
+                {g.statuses.map(row)}
+              </ul>
+            </div>
+          ))}
         </div>
       </details>
     </section>

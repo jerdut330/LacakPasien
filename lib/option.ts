@@ -31,9 +31,24 @@ export const LIKELY_NEXT: Record<string, string[]> = {
   speak_to_staff: ["being_treated"],
 };
 
-// Staff-facing: "waiting_bed" -> "waiting bed"
-// Staff screens show enum values as words in sentence case: "waiting_bed" -> "Waiting bed".
+// Staff screens show enum values as words in sentence case: "in_triage" -> "In triage".
+// A few read better spelled out.
+const STAFF_WORD: Record<string, string> = {
+  waiting_doctor: "Waiting for doctor",
+  waiting_results: "Waiting for results",
+  waiting_bed: "Waiting for bed",
+  moved_inpatient: "Moved to ward",
+  radiology_ct: "Radiology / CT",
+};
 export const word = (value: string) => {
+  if (STAFF_WORD[value]) return STAFF_WORD[value];
   const w = value.replaceAll("_", " ");
   return w.charAt(0).toUpperCase() + w.slice(1);
 };
+
+// Tap mode's "All statuses" groups, in the order an ER visit runs.
+export const STATUS_GROUPS: { label: string; statuses: string[] }[] = [
+  { label: "In the ER", statuses: ["registered", "in_triage", "waiting_doctor", "being_treated", "waiting_results", "speak_to_staff"] },
+  { label: "Bed", statuses: ["waiting_bed", "bed_assigned", "transferring", "moved_inpatient"] },
+  { label: "Leaving the ER", statuses: ["discharged", "referred"] },
+];

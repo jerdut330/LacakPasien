@@ -28,16 +28,19 @@ export function TypeForm({ patientId }: { patientId: string }) {
     <section className="flex flex-col gap-3 rounded-2xl border border-line bg-paper p-4">
       <h2 className="text-lg font-semibold">Type it instead</h2>
       <form onSubmit={read} className="flex flex-col gap-2">
+        <label htmlFor="sentence" className="text-sm font-medium text-ink-soft">
+          What happened, in one sentence (English or Indonesian)
+        </label>
         <textarea
+          id="sentence"
           value={sentence}
           onChange={(e) => setSentence(e.target.value)}
           maxLength={500}
           rows={2}
           placeholder="e.g. waiting ICU bed, in observation, family asked about BPJS"
-          aria-label="What happened, in one sentence"
           className="rounded-xl border border-edge bg-paper p-3"
         />
-        <button type="submit" disabled={reading || !sentence.trim()} className="min-h-12 rounded-xl border-2 border-care font-semibold text-care-deep hover:bg-care-soft disabled:opacity-40">
+        <button type="submit" disabled={reading || !sentence.trim()} className="min-h-12 rounded-xl border border-edge bg-paper font-semibold transition-[transform,background-color,border-color] hover:border-care hover:bg-care-soft/40 active:scale-98 disabled:opacity-40 disabled:active:scale-100">
           {reading ? "Reading..." : "Read sentence"}
         </button>
       </form>
@@ -89,7 +92,7 @@ function ConfirmCard({
           <select name="bed_type" defaultValue={card.bed_type ?? ""} required>
             <option value="">- pick one -</option>
             {BED_TYPES.map((b) => (
-              <option key={b} value={b}>{b}</option>
+              <option key={b} value={b}>{b === "ward" ? "Ward" : b.toUpperCase()}</option>
             ))}
           </select>
         </label>
@@ -111,7 +114,7 @@ function ConfirmCard({
       </label>
 
       {state?.error && <p className="rounded-xl bg-alert-soft p-3 text-alert" role="alert">{state.error}</p>}
-      <button type="submit" disabled={pending || !status} className="min-h-14 rounded-xl bg-care text-lg font-semibold text-paper hover:bg-care-deep disabled:opacity-40">
+      <button type="submit" disabled={pending || !status} className="min-h-14 rounded-xl bg-care text-lg font-semibold text-paper transition-[transform,background-color] hover:bg-care-deep active:scale-98 disabled:opacity-40 disabled:active:scale-100">
         {pending ? "Saving..." : "Confirm"}
       </button>
     </form>

@@ -51,11 +51,12 @@ async function PatientDetail({ params }: { params: Promise<{ patientId: string }
 
   return (
     // Wide screen: name + tap buttons left, type mode + QR right.
-    <section className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
-      <div className="flex flex-col gap-4">
+    <section className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+      <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-2xl font-semibold">{patient.patients?.name}</h1>
-        <p className="mt-1 text-ink-soft">
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 text-ink-soft">
+          <span className="size-2 rounded-full bg-care" aria-hidden="true" />
           Now: <b className="font-semibold text-ink">{word(patient.status)}</b>
           {patient.bed_type && ` · ${patient.bed_type === "ward" ? "Ward" : patient.bed_type.toUpperCase()} bed`}
           {patient.location && ` · ${word(patient.location)}`}

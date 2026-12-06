@@ -2,15 +2,19 @@
 
 import { useActionState } from "react";
 import { login } from "./action";
+import { ProductSide } from "./product-side";
 
 const field = "min-h-12 rounded-xl border border-edge bg-paper px-3 text-ink";
 
 export default function LoginPage() {
   const [state, formAction, pending] = useActionState(login, null);
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-4">
+    // Phone: just the form. Wide screen: what the product is on the left, the form on the right.
+    <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 p-4 lg:grid-cols-2 lg:p-6">
+      <ProductSide />
+      <div className="mx-auto flex w-full max-w-sm flex-col gap-6">
       <div>
-        <p className="text-lg font-semibold text-care-deep">LacakPasien</p>
+        <p className="text-lg font-semibold text-care-deep lg:hidden">LacakPasien</p>
         <h1 className="mt-1 text-2xl font-semibold">Staff login</h1>
       </div>
       <form action={formAction} className="flex flex-col gap-4 rounded-2xl border border-line bg-paper p-5">
@@ -37,6 +41,7 @@ export default function LoginPage() {
           {pending ? "Logging in..." : "Log in"}
         </button>
       </form>
+      </div>
     </main>
   );
 }

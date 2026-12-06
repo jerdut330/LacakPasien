@@ -107,10 +107,10 @@ export function TrackView({ token, initial }: { token: string; initial: TrackInf
       {gone ? (
         <p className="rounded-2xl border border-line bg-paper p-5">{T.gone[lang]}</p>
       ) : (
-        // Phone: one column. Wide screen: status, wait and timeline left; chat right.
+        // Phone: status, wait, timeline, chat (reading order). Wide screen: status, wait and chat on the
+        // left; the journey timeline beside them on the right, so the "parcel tracking" view sits next to the status.
         <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
-          <div className="flex flex-col gap-5">
-          <section className="rounded-2xl border border-line bg-paper p-5" aria-labelledby="status-title">
+          <section className="rounded-2xl border border-line bg-paper p-5 lg:col-start-1" aria-labelledby="status-title">
             <p className="text-ink-soft">
               {T.patient[lang]}: <span className="font-semibold text-ink">{info.firstName}</span>
             </p>
@@ -153,17 +153,18 @@ export function TrackView({ token, initial }: { token: string; initial: TrackInf
           </section>
 
           {info.status === "waiting_bed" && (
-            <section className="rounded-2xl border border-care/30 bg-care-soft/60 p-5">
+            <section className="rounded-2xl border border-care/30 bg-care-soft/60 p-5 lg:col-start-1">
               <h2 className="font-semibold">{T.wait[lang]}</h2>
               <p className="mt-1 leading-relaxed">{waitText(info.wait, lang) ?? T.noEstimate[lang]}</p>
               <p className="mt-2 text-sm text-ink-soft">{T.assumption[lang]}</p>
             </section>
           )}
 
-          <Timeline history={info.history ?? []} lang={lang} />
+          <div className="lg:sticky lg:top-5 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+            <Timeline history={info.history ?? []} lang={lang} />
           </div>
 
-          <div className="lg:sticky lg:top-5">
+          <div className="lg:col-start-1">
             <ChatBox token={token} lang={lang} />
           </div>
         </div>
