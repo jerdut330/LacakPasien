@@ -33,6 +33,7 @@ export function TypeForm({ patientId }: { patientId: string }) {
         </label>
         <textarea
           id="sentence"
+          autoComplete="off"
           value={sentence}
           onChange={(e) => setSentence(e.target.value)}
           maxLength={500}
@@ -110,7 +111,8 @@ function ConfirmCard({
 
       <label>
         Note (staff only){check("note")}
-        <input name="notes" defaultValue={card.note ?? ""} maxLength={500} />
+        {/* autoComplete off: the browser must never offer another patient's old note here */}
+        <input name="notes" defaultValue={card.note ?? ""} maxLength={500} autoComplete="off" />
       </label>
 
       {state?.error && <p className="rounded-xl bg-alert-soft p-3 text-alert" role="alert">{state.error}</p>}
