@@ -51,17 +51,38 @@ export function StatusForm({ patientId, currentStatus, currentLocation, currentB
   const likely = LIKELY_NEXT[currentStatus] ?? [];
   const busy = choice !== null || pending;
 
-  // Big button for "Likely next". The first likely step is the one filled button; for a bed step
-  // the patient's current bed type is the filled one (it usually stays the same).
+  // Big button for "Likely next". The first likely step is the one filled button. A bed step uses the
+  // patient's current bed type (it usually stays the same), with a small "Different bed" choice under it.
   function bigButton(status: string, first: boolean) {
+    const style = `min-h-14 w-full text-left text-lg ${first ? filled : outline}`;
     if (NEEDS_BED_TYPE.includes(status)) {
+      if (!currentBedType) {
+        return (
+          <div key={status} className="flex flex-col gap-2">
+            <span className="font-semibold">{word(status)}: pick the bed type</span>
+            <div className="grid grid-cols-3 gap-2">
+              {BED_TYPES.map((b) => (
+                <button key={b} type="button" disabled={busy} onClick={() => pick({ status, bed: b })}
+                  className={`min-h-14 text-lg ${outline}`}>
+                  {bedWord(b)}
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      }
+      const otherBeds = BED_TYPES.filter((b) => b !== currentBedType);
       return (
         <div key={status} className="flex flex-col gap-2">
-          <span className="font-semibold">{word(status)}</span>
-          <div className="grid grid-cols-3 gap-2">
-            {BED_TYPES.map((b) => (
+          <button type="button" disabled={busy} onClick={() => pick({ status, bed: currentBedType })} className={style}>
+            {word(status)} <span className={first ? "text-paper/80" : "text-ink-soft"}>· {bedWord(currentBedType)}</span>
+          </button>
+          <div className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
+            Different bed:
+            {otherBeds.map((b) => (
               <button key={b} type="button" disabled={busy} onClick={() => pick({ status, bed: b })}
-                className={`min-h-14 text-lg ${first && b === (currentBedType ?? "") ? filled : outline}`}>
+                aria-label={`${word(status)}, ${bedWord(b)} instead`}
+                className={`min-h-11 min-w-16 text-sm ${outline}`}>
                 {bedWord(b)}
               </button>
             ))}
@@ -70,8 +91,7 @@ export function StatusForm({ patientId, currentStatus, currentLocation, currentB
       );
     }
     return (
-      <button key={status} type="button" disabled={busy} onClick={() => pick({ status, bed: null })}
-        className={`min-h-14 text-left text-lg ${first ? filled : outline}`}>
+      <button key={status} type="button" disabled={busy} onClick={() => pick({ status, bed: null })} className={style}>
         {word(status)}
       </button>
     );
@@ -152,25 +172,13 @@ export function StatusForm({ patientId, currentStatus, currentLocation, currentB
 
       <div className="flex flex-col gap-2">
         <h2 className={groupLabel}>No change</h2>
-        {NEEDS_BED_TYPE.includes(currentStatus) ? (
-          <div className="grid grid-cols-3 gap-2">
-            {BED_TYPES.map((b) => (
-              <button key={b} type="button" disabled={busy} onClick={() => pick({ status: currentStatus, bed: b })}
-                aria-label={`Still ${word(currentStatus).toLowerCase()}, ${bedWord(b)}, update the time`}
-                className={`min-h-12 ${outline} ${b === currentBedType ? "border-care" : ""}`}>
-                {bedWord(b)}
-              </button>
-            ))}
-            <span className="col-span-3 text-sm text-ink-soft">
-              Still {word(currentStatus).toLowerCase()}: tap the bed type to update the time
-            </span>
-          </div>
-        ) : (
-          <button type="button" disabled={busy} onClick={() => pick({ status: currentStatus, bed: null })}
-            className={`min-h-12 text-left ${outline}`}>
-            Still {word(currentStatus).toLowerCase()} <span className="text-ink-soft">· update the time</span>
-          </button>
-        )}
+        <button type="button" disabled={busy}
+          onClick={() => pick({ status: currentStatus, bed: NEEDS_BED_TYPE.includes(currentStatus) ? currentBedType : null })}
+          className={`min-h-12 text-left ${outline}`}>
+          Still {word(currentStatus).toLowerCase()}
+          {NEEDS_BED_TYPE.includes(currentStatus) && currentBedType && ` (${bedWord(currentBedType)})`}{" "}
+          <span className="text-ink-soft">· update the time</span>
+        </button>
       </div>
 
       <details className="group rounded-2xl border border-line bg-paper">

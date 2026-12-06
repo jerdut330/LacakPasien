@@ -60,9 +60,29 @@ export function PatientFilter({ rows, children }: { rows: NurseRow[]; children?:
             aria-label="Search patients by name"
             className="min-h-12 rounded-xl border border-edge bg-paper px-3 placeholder:text-ink-soft"
           />
-          <p className="text-sm text-ink-soft" aria-live="polite">
-            {q ? `${shown.length} found in all patients` : `${shown.length} patients, stalest update first`}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-ink-soft" aria-live="polite">
+              {q ? `${shown.length} found in all patients` : `${shown.length} patients, stalest update first`}
+            </p>
+            {!q && stage === "bed" && (
+              // Second-level filter: small and inline, so it never looks like another row of tiles.
+              <div role="group" aria-label="Bed type" className="flex items-center gap-1 text-sm">
+                <span className="mr-1 text-ink-soft">Bed</span>
+                {[{ key: "", label: "All" }, ...BEDS].map((b) => {
+                  const on = (bed ?? "") === b.key;
+                  const n = b.key ? inStage.filter((r) => r.bedType === b.key).length : inStage.length;
+                  return (
+                    <button key={b.key} type="button" aria-pressed={on} onClick={() => setBed(b.key || null)}
+                      className={`min-h-11 rounded-lg px-2.5 font-medium transition-colors ${
+                        on ? "bg-ink text-paper" : "text-ink hover:bg-care-soft"
+                      }`}>
+                      {b.label} <span className={`tabular-nums ${on ? "text-paper/80" : "text-ink-soft"}`}>{n}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
 
         {!q && (
@@ -76,18 +96,6 @@ export function PatientFilter({ rows, children }: { rows: NurseRow[]; children?:
                 setBed(null);
               }}
             />
-            {stage === "bed" && (
-              <Chips
-                label="Bed type"
-                small
-                items={[
-                  { key: "", label: "Any", count: inStage.length },
-                  ...BEDS.map((b) => ({ key: b.key, label: b.label, count: inStage.filter((r) => r.bedType === b.key).length })),
-                ]}
-                value={bed ?? ""}
-                onPick={(k) => setBed(k || null)}
-              />
-            )}
           </div>
         )}
       </div>
