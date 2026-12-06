@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ago } from "@/lib/label";
-import { word } from "@/lib/option";
+import { word, FILTER_COOKIE } from "@/lib/option";
 
 // One row, worked out on the server (times there, so the lint purity rule is happy).
 export type NurseRow = {
@@ -33,9 +33,22 @@ const STAGES: { key: Stage; label: string; test: (r: NurseRow) => boolean }[] = 
   { key: "stale", label: "Stale", test: (r) => r.stale },
 ];
 
-export function PatientFilter({ rows, children }: { rows: NurseRow[]; children?: ReactNode }) {
-  const [stage, setStage] = useState<Stage>("all");
-  const [bed, setBed] = useState<string | null>(null);
+// The chosen tile is kept in a cookie, so it survives opening a patient and saving
+// (saving sends the nurse back to /nurse). The server reads it and passes it in as `saved`.
+export function parseFilter(value: string | undefined): { stage: Stage; bed: string | null } {
+  const [s, b] = (value ?? "").split("|");
+  const stage = (["all", "treatment", "bed", "stale"] as const).find((x) => x === s) ?? "all";
+  const bed = stage === "bed" && ["ward", "hcu", "icu"].includes(b) ? b : null;
+  return { stage, bed };
+}
+function remember(stage: Stage, bed: string | null) {
+  document.cookie = `${FILTER_COOKIE}=${stage}|${bed ?? ""}; path=/; max-age=43200; samesite=lax`;
+}
+
+export function PatientFilter({ rows, saved, children }: { rows: NurseRow[]; saved?: string; children?: ReactNode }) {
+  const start = parseFilter(saved);
+  const [stage, setStage] = useState<Stage>(start.stage);
+  const [bed, setBed] = useState<string | null>(start.bed);
   const [query, setQuery] = useState("");
 
   const q = query.trim().toLowerCase();
@@ -72,7 +85,7 @@ export function PatientFilter({ rows, children }: { rows: NurseRow[]; children?:
                   const on = (bed ?? "") === b.key;
                   const n = b.key ? inStage.filter((r) => r.bedType === b.key).length : inStage.length;
                   return (
-                    <button key={b.key} type="button" aria-pressed={on} onClick={() => setBed(b.key || null)}
+                    <button key={b.key} type="button" aria-pressed={on} onClick={() => { setBed(b.key || null); remember(stage, b.key || null); }}
                       className={`min-h-11 rounded-lg px-2.5 font-medium transition-colors ${
                         on ? "bg-ink text-paper" : "text-ink hover:bg-care-soft"
                       }`}>
@@ -92,6 +105,7 @@ export function PatientFilter({ rows, children }: { rows: NurseRow[]; children?:
               items={STAGES.map((s) => ({ key: s.key, label: s.label, count: rows.filter(s.test).length }))}
               value={stage}
               onPick={(k) => {
+                remember(k as Stage, null);
                 setStage(k as Stage);
                 setBed(null);
               }}

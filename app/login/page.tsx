@@ -41,6 +41,12 @@ export default function LoginPage() {
           {pending ? "Logging in..." : "Log in"}
         </button>
       </form>
+      {/* For judges and testers. Passwords are not in the repo: they are in the Devpost submission. */}
+      <p className="text-sm leading-relaxed text-ink-soft">
+        Demo accounts: <span className="text-ink">nurse@lacakpasien.test</span> (nurse) and{" "}
+        <span className="text-ink">manager@lacakpasien.test</span> (manager). The passwords are in the Devpost
+        submission. All patients are made up.
+      </p>
       </div>
     </main>
   );

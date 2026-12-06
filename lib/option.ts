@@ -52,3 +52,7 @@ export const STATUS_GROUPS: { label: string; statuses: string[] }[] = [
   { label: "Bed", statuses: ["waiting_bed", "bed_assigned", "transferring", "moved_inpatient"] },
   { label: "Leaving the ER", statuses: ["discharged", "referred"] },
 ];
+
+// Cookie that remembers the nurse list's chosen tile (read on the server, written in the browser).
+// Lives here, not in the "use client" filter file, because a server page can't import plain values from one.
+export const FILTER_COOKIE = "nurse_filter";

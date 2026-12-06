@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/login/action";
@@ -7,6 +8,7 @@ import { minutesSince } from "@/lib/time";
 import { ago, STALE_MINUTES } from "@/lib/label";
 import Link from "next/link";
 import { PatientFilter, type NurseRow } from "./patient-filter";
+import { FILTER_COOKIE } from "@/lib/option";
 
 type PatientRow = {
   patient_id: string;
@@ -103,7 +105,7 @@ async function PatientList() {
 
   // On a wide screen the alert sits in the left column above the filter (PatientFilter places it).
   return (
-    <PatientFilter rows={rows}>
+    <PatientFilter rows={rows} saved={(await cookies()).get(FILTER_COOKIE)?.value}>
       {open.length > 0 && (
         <section className="flex flex-col gap-3 rounded-2xl border-2 border-alert bg-alert-soft p-4 text-ink" role="alert">
           <h2 className="font-semibold text-alert">Family wants to talk to staff ({open.length})</h2>

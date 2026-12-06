@@ -5,6 +5,7 @@
 -- Seed rows use source = 'manual' with no transcript/llm_output, so they never mix
 -- into your voice-accuracy numbers.
 -- To reset: truncate public.patients cascade;   (also deletes all status_updates)
+-- After the loop a refresh pass gives most patients still in the ER a recent "still <status>" update.
 
 create or replace function public._seed_step(
   p_patient uuid, p_status public.patient_status, p_bed public.bed_type,
@@ -84,7 +85,10 @@ begin
 
     if path = 'staff' then
       t := t + make_interval(mins => 20 + floor(random() * 60)::int);
-      perform public._seed_step(pid, 'speak_to_staff', null, 'treatment', t, nurse);
+      if not public._seed_step(pid, 'speak_to_staff', null, 'treatment', t, nurse) then continue; end if;
+      -- after the talk most go home, so old "speak to staff" patients don't stay in the ER for days
+      t := t + make_interval(mins => 30 + floor(random() * 90)::int);
+      perform public._seed_step(pid, 'discharged', null, null, t, nurse);
       continue;
     end if;
 
@@ -123,6 +127,22 @@ begin
     perform public._seed_step(pid, 'moved_inpatient', bed, null, t, nurse);
   end loop;
 end $$;
+
+-- Refresh pass: real nurses tap "still <status>" now and then, so most patients still in the ER
+-- have an update from the last hour. About 85% of the ones older than an hour get one (same status,
+-- bed and location); the rest stay stale so the stale flag has something to show. The family
+-- timeline merges repeats, so this adds no extra steps for families.
+insert into public.status_updates (patient_id, status, bed_type, location, source, updated_by, created_at)
+select c.patient_id, c.status, c.bed_type, c.location, 'manual', last.updated_by,
+       now() - make_interval(mins => 5 + floor(random() * 50)::int)
+from public.patient_current c
+cross join lateral (
+  select updated_by from public.status_updates u
+  where u.patient_id = c.patient_id order by u.created_at desc limit 1
+) last
+where c.status not in ('moved_inpatient', 'discharged', 'referred')
+  and c.last_updated < now() - interval '60 minutes'
+  and random() < 0.85;
 
 drop function public._seed_step(uuid, public.patient_status, public.bed_type, public.er_location, timestamptz, uuid, text);
 
