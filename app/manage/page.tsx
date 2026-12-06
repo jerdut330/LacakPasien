@@ -6,6 +6,7 @@ import { logout } from "@/app/login/action";
 import { minutesSince } from "@/lib/time";
 import { duration, FINAL_STATUSES, STALE_MINUTES } from "@/lib/label";
 import { BED_TYPES, word } from "@/lib/option";
+import { Logo } from "@/app/logo";
 
 // Read-only overview for management. Nurses can open it too (RLS lets every worker read).
 const LONG_WAIT_MINUTES = 4 * 60;
@@ -27,7 +28,10 @@ export default function ManagePage() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4 lg:max-w-5xl lg:p-6">
       <header className="flex items-start justify-between gap-3">
-        <h1 className="text-2xl font-semibold">ER overview</h1>
+        <div>
+          <Logo className="mb-2" />
+          <h1 className="text-2xl font-semibold">ER overview</h1>
+        </div>
         <form action={logout}>
           <button type="submit" className="min-h-10 whitespace-nowrap rounded-xl px-2 text-ink-soft underline underline-offset-4">
             Log out

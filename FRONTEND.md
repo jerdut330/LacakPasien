@@ -21,6 +21,7 @@ The look of these pages and their components:
 | Family page | `app/track/[token]/page.tsx`, `track-view.tsx`, `timeline.tsx`, `chat-box.tsx` |
 | Manager overview | `app/manage/page.tsx` |
 | Colours, font | `app/globals.css` (colour tokens at the top), `app/layout.tsx` |
+| Logo, tab icon | `app/logo.tsx` (used on login, family, nurse, manager pages), `app/icon.svg` |
 
 Styling is Tailwind v4 classes in the `className`s, with the colour names from `app/globals.css` (`ink`, `care`, `paper`, `line`, `warn`, `alert`, ...).
 

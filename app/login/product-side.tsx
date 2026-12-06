@@ -1,4 +1,5 @@
 import { Timeline } from "@/app/track/[token]/timeline";
+import { Logo } from "@/app/logo";
 
 // Desktop-only left half of the login page: what LacakPasien is, for anyone who lands here first
 // (judges included). The timeline is the real family-page component fed with a made-up example,
@@ -15,7 +16,7 @@ const EXAMPLE = [
 export function ProductSide() {
   return (
     <aside className="hidden flex-col gap-6 lg:flex">
-      <p className="text-lg font-semibold text-care-deep">LacakPasien</p>
+      <Logo />
       <div className="flex max-w-lg flex-col gap-3">
         <h2 className="text-3xl font-semibold leading-tight text-balance">
           Live ER status for families, kept current by nurses in one tap

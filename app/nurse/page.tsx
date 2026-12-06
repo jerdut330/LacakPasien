@@ -9,6 +9,7 @@ import { ago, STALE_MINUTES } from "@/lib/label";
 import Link from "next/link";
 import { PatientFilter, type NurseRow } from "./patient-filter";
 import { FILTER_COOKIE } from "@/lib/option";
+import { Logo } from "@/app/logo";
 
 type PatientRow = {
   patient_id: string;
@@ -23,6 +24,7 @@ export default function NursePage() {
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4 lg:max-w-6xl lg:p-6">
       <header className="flex items-start justify-between gap-3">
         <div>
+          <Logo className="mb-2" />
           <h1 className="text-2xl font-semibold">Patients in the ER</h1>
           <Suspense fallback={<p className="text-ink-soft">Loading...</p>}>
             <Greeting />

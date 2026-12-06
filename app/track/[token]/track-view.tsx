@@ -14,6 +14,7 @@ import {
 } from "@/lib/label";
 import { ChatBox } from "./chat-box";
 import { Timeline } from "./timeline";
+import { Logo } from "@/app/logo";
 
 const POLL_MS = 5000;
 
@@ -83,7 +84,7 @@ export function TrackView({ token, initial }: { token: string; initial: TrackInf
   return (
     <div className="flex flex-col gap-5" lang={lang}>
       <header className="flex items-center justify-between">
-        <p className="text-lg font-semibold text-care-deep">LacakPasien</p>
+        <Logo />
         <div className="flex rounded-full border border-line bg-paper p-0.5 text-base" role="group" aria-label="Language">
           {(["en", "id"] as const).map((l) => (
             <button

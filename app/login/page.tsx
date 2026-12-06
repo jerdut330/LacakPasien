@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { login } from "./action";
 import { ProductSide } from "./product-side";
+import { Logo } from "@/app/logo";
 
 const field = "min-h-12 rounded-xl border border-edge bg-paper px-3 text-ink";
 
@@ -14,7 +15,7 @@ export default function LoginPage() {
       <ProductSide />
       <div className="mx-auto flex w-full max-w-sm flex-col gap-6">
       <div>
-        <p className="text-lg font-semibold text-care-deep lg:hidden">LacakPasien</p>
+        <Logo className="lg:hidden" />
         <h1 className="mt-1 text-2xl font-semibold">Staff login</h1>
       </div>
       <form action={formAction} className="flex flex-col gap-4 rounded-2xl border border-line bg-paper p-5">

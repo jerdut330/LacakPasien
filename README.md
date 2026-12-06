@@ -107,6 +107,7 @@ Database: run the SQL files in `supabase/` in order (`001` schema ... `006` esca
 
 ## Credits
 
+- Logo and tab icon: designed with Claude Code (a short journey on a track, the current step ringed, like the family timeline).
 - Font: Atkinson Hyperlegible Next (Braille Institute, via Google Fonts, SIL Open Font License).
 - UI guidance: unslop by Damir Sokolovsky (@heydamir), CC BY 4.0; ui-ux-pro-max; taste-skill.
 - Libraries: Next.js, React, Tailwind CSS, Supabase JS, `@google/genai`, `qrcode`.
