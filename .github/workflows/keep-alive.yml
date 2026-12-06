@@ -1,0 +1,23 @@
+# Keeps the free Supabase project awake: it pauses after 7 days without database activity
+# (it did on 2026-12-05). Calls the live /api/keep-alive route once a day, which makes one tiny
+# database read. A second safety net next to the Vercel cron in vercel.json, but visible:
+# every run shows in the repo's Actions tab, and "Run workflow" tests it on demand.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "0 21 * * *" # daily 21:00 UTC = 04:00 Jakarta (GitHub may start it a little late)
+  workflow_dispatch: # the "Run workflow" button
+
+permissions: {} # needs no access to the repo
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the keep-alive route
+        run: |
+          body=$(curl -sS --fail --retry 3 --retry-delay 20 --max-time 60 https://lacak-pasien.vercel.app/api/keep-alive)
+          echo "$body"
+          echo "$body" | grep -q '"ok":true'
