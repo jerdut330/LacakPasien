@@ -5,7 +5,7 @@
 -- Seed rows use source = 'manual' with no transcript/llm_output, so they never mix
 -- into your voice-accuracy numbers.
 -- To reset: truncate public.patients cascade;   (also deletes all status_updates)
--- After the loop a refresh pass gives most patients still in the ER a recent "still <status>" update.
+-- After the loop a refresh pass gives about 75% of patients still in the ER (stale ones) a recent "still <status>" update.
 
 create or replace function public._seed_step(
   p_patient uuid, p_status public.patient_status, p_bed public.bed_type,
@@ -129,7 +129,7 @@ begin
 end $$;
 
 -- Refresh pass: real nurses tap "still <status>" now and then, so most patients still in the ER
--- have an update from the last hour. About 85% of the ones older than an hour get one (same status,
+-- have an update from the last hour. About 75% of the ones older than an hour get one (same status,
 -- bed and location); the rest stay stale so the stale flag has something to show. The family
 -- timeline merges repeats, so this adds no extra steps for families.
 insert into public.status_updates (patient_id, status, bed_type, location, source, updated_by, created_at)
@@ -142,7 +142,7 @@ cross join lateral (
 ) last
 where c.status not in ('moved_inpatient', 'discharged', 'referred')
   and c.last_updated < now() - interval '60 minutes'
-  and random() < 0.85;
+  and random() < 0.75;
 
 drop function public._seed_step(uuid, public.patient_status, public.bed_type, public.er_location, timestamptz, uuid, text);
 

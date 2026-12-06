@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Env vars: copy `.env.example` to `.env.local` (gitignored) and fill in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`.
 
-`README.md` is still the create-next-app template; it gets rewritten Dec 9 (limits, AI disclosure).
+`README.md`: first draft written Dec 6 from BUILD_LOG and the test reviews (TODOs: video link, team, user trial numbers, what the developer did, friend credit). Every number in it must come from BUILD_LOG. `FRONTEND.md`: handoff for the friend doing frontend styling (allowed files, do-not-touch list, freeze Dec 7 evening). `tests/trial.md`: the tap-vs-type user trial sheet.
 
 Live: https://lacak-pasien.vercel.app (Vercel Hobby, deploys from GitHub `main` on every push; 4 env vars set in the Vercel dashboard). `vercel.json` has a daily schedule (`supabase-keep-alive`) that calls `/track/keep-alive/status` so the free Supabase project doesn't pause after 7 days without use (it did once, Dec 5: its address stops resolving and every page says "link isn't working"). The Vercel CLI is not installed; the developer uses the dashboard.
 
