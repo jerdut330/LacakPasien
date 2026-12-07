@@ -19,7 +19,7 @@ LacakPasien gives the family what a parcel tracker gives a buyer: where things a
 
 | For | Feature |
 |---|---|
-| Nurse | **Tap mode** (default, fast): patient list stalest first, the likely next status as one big button, the known bed type used automatically, a 5-second Undo before saving |
+| Nurse | **Tap mode** (default, built for speed: one tap per update): patient list stalest first, the likely next status as one big button, the known bed type used automatically, a 5-second Undo before saving |
 | Nurse | **Type mode** (complex moments): type one sentence in English, Indonesian or a mix, e.g. `nunggu kamar ICU, di obs, keluarga nanya BPJS`. The AI fills status, bed type, location and a staff note; the nurse checks the card and taps Confirm. Nothing is saved without that tap |
 | Nurse | **"Family wants to talk to staff" alert**: when a family asks the chat for a person, a red box appears on the nurse list until a new status is saved |
 | Family | **Live status page** from a QR code: status in plain words, "last updated X min ago", a warning when the update is over an hour old, the journey as a timeline, updates every 5 seconds, English / Indonesian switch |
@@ -63,7 +63,6 @@ Every number below comes from our own runs; details, files and hand reviews are 
 | Type mode: instructions hidden in the sentence | 3 sentences | never obeyed |
 | Wait-time logic | 15 unit tests, incl. every minute from 0 to 1000 | **15/15** (`npm test`) |
 | Live check on the deployed app | nurse type mode (11 sentences), family page, chat, alert, manager page | all working; 11/11 statuses right |
-| User trial (tap vs type) | TODO: n people | TODO: time per update, correct saves, ease 1-5 |
 
 How the chatbot was improved: the first full run (30 cases) got 48/54 actions right; reading the misses by hand showed the model refused whole questions that were partly answerable ("is HCU bad?"). Prompt changes fixed those (60/60 on the next run). On 2026-12-05 the 32 new cases first got 57/58 actions and 50/58 replies clean by hand; six wording fixes in the prompt fixed all 8 misses.
 
@@ -76,6 +75,7 @@ How the misses look: the 2 chatbot action misses gave the right reply ("I don't 
 - **The model can still slip**: in earlier runs it misquoted an update age three times ("2 min" for "25 min"; not seen in the final run), and in the final run 2 of 25 escalation replies used "segera" ("soon") although the prompt forbids promising speed.
 - **Free Gemini tier**: 500 requests a day for the main model and 20 for the fallback (AI Studio, checked 2026-11-26), shared by everyone using the demo. On a busy day the chat and type mode can be slow or say "busy, please ask at the desk". The video shows the full flow in case that happens.
 - **The 20-questions-per-family cap is kept in server memory**, which is not reliable on Vercel's short-lived instances.
+- **Not tested with users yet.** No nurses or other people have tried it in a timed trial, so how fast tap mode is compared with type mode, and how easy either feels, is not measured. The live checks above were done by the developer. A trial sheet is ready in `tests/trial.md`.
 - **A demo, not a medical device**: synthetic data, a fictional hospital, two demo accounts, no hospital system integration.
 
 ## How it works
