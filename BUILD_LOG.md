@@ -188,3 +188,6 @@ AI disclosure: Claude Code (Anthropic) is used as a guide and helper. Entries sa
 
 ## 2026-12-07: user trial skipped
 - Decision: no timed user trial before submitting. Why: time; the video and the write-up matter more for judging. The README now says plainly that the app is not tested with users, so tap vs type speed and ease are not measured (no claim about them anywhere). The trial sheet stays in `tests/trial.md` for later.
+
+## 2026-12-07: demo video
+- Recorded in one take by the developer (5:41, narration following `VIDEO.md`). Claude Code transcribed the narration on this PC (faster-whisper, small.en, nothing uploaded) to find the silences, then edited it with ffmpeg: silences cut, typing and AI waits sped up 3x, zooms on the Undo bar, the type-mode card, the family page and the red alert, an inset of the family timeline, captions (incl. the safety rule and the test numbers). The browser's autofill list showed two personal email addresses at the login; blurred, checked frame by frame. Result 4:25: https://youtu.be/b3HaOe8m57M

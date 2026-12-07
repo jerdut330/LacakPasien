@@ -3,7 +3,7 @@
 **Parcel tracking for the emergency room.** Nurses update a patient's status in one tap; the family scans a QR code and follows the patient's journey live, sees an honest wait estimate for a hospital bed, and can ask questions in English or Bahasa Indonesia.
 
 - Live demo: https://lacak-pasien.vercel.app
-- Video: TODO (link)
+- Video (4:25): https://youtu.be/b3HaOe8m57M
 - Demo accounts: `nurse@lacakpasien.test` (nurse) and `manager@lacakpasien.test` (manager). The passwords are in the Devpost submission's testing instructions. To see a family page, log in as the nurse, open any patient and use "Family link (QR code)".
 - All patients and the hospital are made up. No real patient data is used anywhere.
 
@@ -102,8 +102,7 @@ Database: run the SQL files in `supabase/` in order (`001` schema ... `006` esca
 
 - **Claude Code** (Anthropic) was used throughout as a guide and helper: it explained, reviewed and, when asked, wrote code, prompts, test cases and test scripts. `BUILD_LOG.md` says for each step what Claude Code wrote ("Claude Code wrote, at the developer's request: ..."). Commits with a `Co-Authored-By: Claude` line contain code it wrote.
 - Design passes used three third-party Claude skills: **unslop** by Damir Sokolovsky (@heydamir, CC BY 4.0), **ui-ux-pro-max** (nextlevelbuilder/ui-ux-pro-max-skill) and **taste-skill** (leonxlnx/taste-skill, used once for the nurse update page).
-- **What the developer did**: TODO (your own words: the idea and problem framing, the database and security design, decisions at every step, testing in the browser and on the phone, the live checks, reviewing and editing prompts and code, ...).
-- **Frontend design**: TODO (your friend's name and what they did, if they contribute).
+- **What the developer did**: came up with the idea and the problem framing, and wrote code, especially in the first weeks, with Claude Code giving hints and reviewing it. Later, when time got short, Claude Code wrote larger pieces at the developer's request, which the developer reviewed, tested and changed where needed. The developer decided what to build and how at every step, set up the database and its security rules in Supabase, tested every feature in the browser, on a phone and on the live site, deployed it, and recorded the demo.
 
 ## Credits
 
